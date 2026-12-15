@@ -1,0 +1,380 @@
+{
+  "stars": {
+    "stealth": {
+      "lab": "Founding engineer",
+      "date": "Jun 2026 – present",
+      "tier": 1,
+      "col": "w",
+      "desc": "Stealth startup. More to come."
+    },
+    "grad": {
+      "lab": "Graduated",
+      "date": "Jul 2026",
+      "tier": 1,
+      "col": "w",
+      "desc": "Computer Engineering, Technical University of Cluj-Napoca."
+    },
+    "msft": {
+      "lab": "Microsoft internship",
+      "date": "Jul – Sep 2025",
+      "tier": 1,
+      "col": "w",
+      "desc": "I built a search tool to help Azure engineers find fixes from past incidents."
+    },
+    "hyper": {
+      "lab": "Hyperflux",
+      "date": "Research paper",
+      "tier": 1,
+      "col": "w",
+      "desc": "What can pruning a neural network tell us about which weights matter?"
+    },
+    "analog": {
+      "lab": "Analogmind",
+      "date": "Jan 2024",
+      "tier": 1,
+      "col": "w",
+      "desc": "We taught a robot to predict what it would see after each move."
+    },
+    "navi": {
+      "lab": "Navigolearn",
+      "date": "Jan 2023",
+      "tier": 1,
+      "col": "w",
+      "desc": "My first startup. A place to build and share learning roadmaps."
+    },
+    "col": {
+      "lab": "College",
+      "date": "Oct 2022",
+      "tier": 1,
+      "col": "w",
+      "desc": "Computer Engineering at UTCN, Cluj-Napoca."
+    },
+    "fl50": {
+      "lab": "First $50 online",
+      "date": "Sep 2019",
+      "tier": 1,
+      "col": "w",
+      "desc": "I earned my first $50 from a job I found online."
+    },
+    "jam": {
+      "lab": "First game jam",
+      "date": "Nov 2018",
+      "tier": 1,
+      "col": "w",
+      "desc": "This was my first time building a game at a jam."
+    },
+    "talk": {
+      "lab": "Talk at GDG × DevFest",
+      "date": "Dec 2026",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "house": {
+      "lab": "Joined the Cluj hacker house",
+      "date": "Sep 2026",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "eeml": {
+      "lab": "EEML acceptance",
+      "date": "Apr 2026",
+      "tier": 2,
+      "col": "w",
+      "desc": "I was accepted to the Eastern European Machine Learning summer school."
+    },
+    "brait": {
+      "lab": "BRAIT 2026",
+      "date": "Jun 2026",
+      "tier": 2,
+      "col": "w",
+      "desc": "I contributed to the winning paper in the Bachelor’s track on Hyperflux."
+    },
+    "law": {
+      "lab": "Neural Pruning Law Hypothesis",
+      "date": "Feb 2026",
+      "tier": 3,
+      "col": "b",
+      "desc": ""
+    },
+    "seerc": {
+      "lab": "RCPC bronze medal",
+      "date": "Oct 2025",
+      "tier": 2,
+      "col": "w",
+      "desc": "We placed 19th out of 104 teams."
+    },
+    "papers": {
+      "lab": "First paper submission",
+      "date": "Feb 2025",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "icpc24": {
+      "lab": "ICPC Balkans, again",
+      "date": "Nov 2024",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "demo": {
+      "lab": "Robot demo worked",
+      "date": "Aug 2024",
+      "tier": 3,
+      "col": "w",
+      "desc": "Navigation success in noisy tests went from 45% to 91%."
+    },
+    "books": {
+      "lab": "I learn best from books",
+      "date": "Jul 2024",
+      "tier": 3,
+      "col": "b",
+      "desc": ""
+    },
+    "flus": {
+      "lab": "Freelance for a US startup",
+      "date": "Mar 2024",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "viral": {
+      "lab": "Around 3,000 daily visitors",
+      "date": "Aug 2023",
+      "tier": 3,
+      "col": "w",
+      "desc": "People came to try Navigolearn, but few returned."
+    },
+    "hack": {
+      "lab": "Navigolearn prototype",
+      "date": "Dec 2022",
+      "tier": 3,
+      "col": "w",
+      "desc": "We built the first version in under 48 hours at Polihack."
+    },
+    "icpc23": {
+      "lab": "ICPC Balkans",
+      "date": "Nov 2023",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "olm": {
+      "lab": "National maths olympiad finalist",
+      "date": "Mar 2022",
+      "tier": 2,
+      "col": "w",
+      "desc": ""
+    },
+    "olp": {
+      "lab": "National programming olympiad finalist",
+      "date": "Apr 2022",
+      "tier": 2,
+      "col": "w",
+      "desc": ""
+    },
+    "aow": {
+      "lab": "Age of War AI",
+      "date": "Jul 2022",
+      "tier": 2,
+      "col": "w",
+      "desc": ""
+    },
+    "fb": {
+      "lab": "Get feedback early",
+      "date": "Oct 2023",
+      "tier": 3,
+      "col": "b",
+      "desc": ""
+    },
+    "power": {
+      "lab": "Convincing power matters",
+      "date": "Sep 2024",
+      "tier": 3,
+      "col": "b",
+      "desc": ""
+    },
+    "ask": {
+      "lab": "Ask everyone before deciding",
+      "date": "May 2026",
+      "tier": 3,
+      "col": "b",
+      "desc": ""
+    },
+    "rebuild": {
+      "lab": "Rebuilt Navigolearn from scratch",
+      "date": "May 2023",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "sim": {
+      "lab": "Built a 500× faster game simulation",
+      "date": "Jul 2022",
+      "tier": 3,
+      "col": "w",
+      "desc": ""
+    },
+    "playground": {
+      "lab": "Linear Algebra Playground",
+      "date": "",
+      "tier": 2,
+      "col": "w",
+      "desc": "Drag a vector and watch how a matrix transforms it."
+    }
+  },
+  "connections": [
+    [
+      "stealth",
+      "playground"
+    ],
+    [
+      "navi",
+      "hack"
+    ],
+    [
+      "navi",
+      "viral"
+    ],
+    [
+      "col",
+      "icpc23"
+    ],
+    [
+      "icpc23",
+      "icpc24"
+    ],
+    [
+      "icpc24",
+      "seerc"
+    ],
+    [
+      "fl50",
+      "flus"
+    ],
+    [
+      "flus",
+      "stealth"
+    ],
+    [
+      "analog",
+      "demo"
+    ],
+    [
+      "books",
+      "hyper"
+    ],
+    [
+      "hyper",
+      "papers"
+    ],
+    [
+      "papers",
+      "law"
+    ],
+    [
+      "law",
+      "eeml"
+    ],
+    [
+      "law",
+      "brait"
+    ],
+    [
+      "stealth",
+      "house"
+    ],
+    [
+      "stealth",
+      "talk"
+    ],
+    [
+      "jam",
+      "aow"
+    ],
+    [
+      "olm",
+      "col"
+    ],
+    [
+      "olp",
+      "col"
+    ],
+    [
+      "olm",
+      "hyper"
+    ],
+    [
+      "olp",
+      "seerc"
+    ],
+    [
+      "aow",
+      "analog"
+    ],
+    [
+      "col",
+      "seerc"
+    ],
+    [
+      "hyper",
+      "eeml"
+    ],
+    [
+      "hyper",
+      "brait"
+    ],
+    [
+      "viral",
+      "fb"
+    ],
+    [
+      "fb",
+      "hyper"
+    ],
+    [
+      "analog",
+      "power"
+    ],
+    [
+      "power",
+      "msft"
+    ],
+    [
+      "ask",
+      "stealth"
+    ],
+    [
+      "navi",
+      "rebuild"
+    ],
+    [
+      "aow",
+      "sim"
+    ]
+  ],
+  "links": {
+    "hyper": {
+      "href": "/work/hyper/",
+      "label": "About the paper"
+    },
+    "analog": {
+      "href": "/work/analog/",
+      "label": "Read about Analogmind"
+    },
+    "navi": {
+      "href": "/work/navi/",
+      "label": "Read about Navigolearn"
+    },
+    "playground": {
+      "href": "/work/linear-algebra/",
+      "label": "Open the playground"
+    },
+    "msft": {
+      "href": "/work/msft/",
+      "label": "My internship at Microsoft"
+    }
+  }
+}

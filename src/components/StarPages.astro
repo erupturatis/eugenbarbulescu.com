@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import NorthStar from './NorthStar.astro';
+import Constellation from './Constellation.astro';
+import AboutContent from './AboutContent.astro';
+import sky from '../data/sky.json';
+import { SITE } from '../data/site.js';
+
+const { page } = Astro.props;
+const site = (Astro.site ?? Astro.url.origin).toString();
+const homeJson = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': site + '#website', url: site, name: SITE.fullName, publisher: { '@id': site + '#person' } },
+    { '@type': 'Person', '@id': site + '#person', name: SITE.fullName, alternateName: SITE.name, jobTitle: SITE.role,
+      url: site, image: new URL('/images/eugen.webp', site).href, sameAs: Object.values(SITE.profiles) },
+  ],
+};
+const aboutJson = {
+  '@context': 'https://schema.org', '@type': 'ProfilePage', url: new URL('/about/', site).href,
+  mainEntity: { '@type': 'Person', '@id': site + '#person', name: SITE.fullName, alternateName: SITE.name, jobTitle: SITE.role,
+    description: 'Founding engineer at a stealth startup, doing research on pruning neural networks.',
+    image: new URL('/images/eugen.webp', site).href, url: site, email: 'mailto:' + SITE.email, sameAs: Object.values(SITE.profiles) },
+};
+const views = {
+  home: {
+    path: '/', title: `${SITE.fullName} · ${SITE.role}`, description: SITE.description,
+    ogType: 'website', jsonld: homeJson,
+    hint: 'What I’m steering toward →', label: 'North Star — what I’m steering toward',
+  },
+  about: {
+    path: '/about/', title: `About · ${SITE.fullName}`, description: 'I’m Eugen Bărbulescu, a founding engineer and researcher interested in how neural networks learn and how to run them on real hardware.',
+    ogType: 'profile', jsonld: aboutJson,
+    hint: '← Back to the sky', label: 'Back to the sky',
+  },
+};
+---
+<Base page={page} homeData={sky} {...views[page]}>
+  <main id="star-pages">
+    <NorthStar {...views[page]} href={page === 'home' ? views.about.path : views.home.path} />
+    <div id="app" hidden={page !== 'home'}><Constellation /></div>
+    <div id="pages" hidden={page !== 'about'}><AboutContent /></div>
+  </main>
+  <script type="application/json" id="star-views" set:html={JSON.stringify(views)} />
+</Base>

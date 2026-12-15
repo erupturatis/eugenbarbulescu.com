@@ -1,0 +1,15 @@
+---
+import { SITE } from '../data/site.js';
+import Profiles from './Profiles.astro';
+---
+<footer id="sitefoot">
+  <div class="wrap">
+    <div class="sf-base">
+      <div class="sf-contact">
+        <span>{SITE.fullName}</span>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </div>
+      <Profiles mobile />
+    </div>
+  </div>
+</footer>

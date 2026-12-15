@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PROJECTS } from '../../lib/work.js';
+import { SITE } from '../../data/site.js';
+export function getStaticPaths() {
+  return PROJECTS.filter(p => p.story).map(p => ({ params: { key: p.key }, props: { p } }));
+}
+const { p } = Astro.props;
+---
+<Base title={`${p.title} · ${SITE.fullName}`} page="work" skyOpacity={.55} description={p.oneLiner}>
+  <main id="pages">
+    <article class="page wrap hlc reading">
+      <a href="/work/">← All work</a>
+      <header class="ph">
+        <h1>{p.title}</h1>
+        <p class="mono">{p.role}{p.when && ` · ${p.when}`}</p>
+      </header>
+      {p.story.map(paragraph => <p>{paragraph}</p>)}
+      {p.link && <a href={p.link.url}>{p.link.label} ↗</a>}
+    </article>
+  </main>
+</Base>
+<style>
+  .ph {margin:22px 0 32px}
+  .mono {margin:0;color:var(--mute)}
+  article > p {color:var(--soft);font-size:var(--reading-size);line-height:1.75;margin:0 0 1.35em}
+  article > a {display:inline-block;font-size:15px;padding-block:11px;color:var(--acc)}
+  article > a:hover {color:white}
+</style>

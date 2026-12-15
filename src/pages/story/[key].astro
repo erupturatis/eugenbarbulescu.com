@@ -1,0 +1,11 @@
+---
+import sky from '../../data/sky.json';
+
+export function getStaticPaths() {
+  return Object.entries(sky.stars).filter(([, star]) => star.tier === 1)
+    .map(([key]) => ({params: {key}}));
+}
+
+const key = Astro.params.key;
+return Astro.redirect(sky.links[key]?.href ?? '/#star-' + key, 301);
+---

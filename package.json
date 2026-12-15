@@ -1,0 +1,39 @@
+{
+  "name": "personal-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4397",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "npm run build && npm run check:site && wrangler deploy",
+    "test": "npm --prefix ../linear-algebra-playground test",
+    "check:lab": "npm --prefix ../linear-algebra-playground run check",
+    "check:site": "node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "katex": "^0.16.47",
+    "linear-algebra-playground": "file:../linear-algebra-playground",
+    "lucide-react": "^0.544.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "node": "^24.24.0",
+    "typescript": "5.9",
+    "vite": "^8.4.0",
+    "wrangler": "^4.171.1"
+  }
+}

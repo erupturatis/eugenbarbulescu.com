@@ -1,0 +1,17 @@
+// Cloudflare deploy settings: the site is plain files from ./dist, served from Cloudflare's network.
+{
+  "name": "eugen-site",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "eugenbarbulescu.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    // /about → /about/ and so on
+    "html_handling": "auto-trailing-slash",
+    // unknown addresses show the night-sky 404 page
+    "not_found_handling": "404-page"
+  }
+}

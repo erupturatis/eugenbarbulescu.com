@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+---
+<Base title={`Lost in the sky · ${SITE.name}`} page="story" noindex description="This page doesn't exist.">
+<div id="app" role="main">
+<section id="story" class="view" aria-label="Not found"><div class="story"><a href="/" class="back">← Back to the sky</a><p class="sdate">404</p><h1 class="stitle">This star doesn't exist.</h1><p class="sdesc">The page you were looking for isn't in this sky. It may have moved, or the link may be wrong.</p></div></section>
+</div>
+</Base>

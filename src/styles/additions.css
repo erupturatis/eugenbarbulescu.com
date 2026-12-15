@@ -1,0 +1,292 @@
+:root {
+  --mono:'Geist Mono',ui-monospace,monospace;
+  --ui:var(--sans);
+  --nsz:15px;
+  --nw:350;
+  --reading-size:clamp(17px,1.5vw,18px);
+  --inset:clamp(20px,5vw,48px);
+  --header:66px;
+  --north-top:clamp(92px,15svh,172px);
+  scroll-padding-top:calc(var(--header) + 12px);
+}
+body {font-family:var(--sans);color:var(--ink)}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hl {position:relative;isolation:isolate}
+#sky .tw {animation:tw 5s ease-in-out infinite}
+@keyframes tw {50%{opacity:.35}}
+
+
+/* Equal optical margins for the name and About, including the link padding. */
+.bar,.bar * {box-sizing:border-box}
+.bar {
+  --edge:clamp(24px,2.1vw,36px);
+  --nav-fade:.22s ease;
+  position:fixed;inset:0 0 auto;z-index:30;
+  display:flex;align-items:center;height:var(--header);
+  padding:0 calc(var(--edge) - 12px);
+  font:var(--nw) var(--nsz)/1.4 var(--ui);
+  pointer-events:none;
+}
+.bar::before {
+  content:"";position:absolute;inset:0 0 -25px;z-index:-1;
+  background:linear-gradient(#05070df7 5%,#05070de6 44%,transparent);
+  opacity:0;transition:opacity .32s;
+}
+.scrolled:not(.menu-open) .bar::before {opacity:1}
+.bar :is(.identity,.profiles,nav) {display:flex;align-items:center}
+.bar a,.bar button {
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  height:44px;color:#b1bbd3;transition:color var(--nav-fade),text-shadow var(--nav-fade);
+  touch-action:manipulation;pointer-events:auto;
+}
+.bar .brand {color:#dae1f5;font-size:16px;font-weight:380;letter-spacing:.005em;padding-inline:12px}
+.bar .profiles {margin-left:3px;gap:1px}
+.bar .profiles a {width:39px}
+.bar .profiles svg {transition:filter var(--nav-fade)}
+.bar nav {margin-left:auto;gap:14px;letter-spacing:.025em;pointer-events:auto}
+.bar nav a {padding-inline:12px}
+.bar :is(a,button):focus-visible {
+  outline:1.5px solid var(--acc);outline-offset:1px;color:white;border-radius:6px;
+}
+.bar a.on,.bar a.tracking {color:var(--ink);--dot-opacity:1}
+.bar:has(.brand.tracking,.destinations a.tracking) a.on:not(.tracking) {color:var(--mute);--dot-opacity:0}
+.bar a.tracking {text-shadow:0 0 14px #b0c5ff99}
+.bar a.tracking svg {filter:drop-shadow(0 0 5px #9db4ff99)}
+/* Only page links have a light. Social icons brighten in place. */
+.bar :is(.brand,.destinations a)::before {
+  content:"";position:absolute;top:calc(50% - 2px);left:-1px;width:4px;height:4px;
+  pointer-events:none;border-radius:50%;background:white;
+  box-shadow:0 0 5px 1px #e6ecff,0 0 14px 4px #739bff99;
+  opacity:var(--dot-opacity,0);transition:opacity var(--nav-fade);
+}
+.bar .destinations {display:contents}
+.bar .site-menu,.bar nav .mobile-home,.bar .menu-contact {display:none}
+/* Keep link hit testing in sync with the visible edge of the circle. */
+@property --menu-radius {
+  syntax:"<percentage>";
+  inherits:false;
+  initial-value:0%;
+}
+@media (max-width:800px) {
+  :root {
+    --header:56px;--menu-inset:10px;
+    --menu-origin:calc(100% - var(--menu-inset) - 22px) calc(var(--header) / 2);
+    --menu-close:.25s cubic-bezier(.42,0,.7,1);
+  }
+  html.menu-open {overflow:hidden}
+  .bar {padding:0 var(--menu-inset) 0 12px}
+  .bar .identity {display:none}
+  .bar .destinations a::before {left:-8px}
+  .bar .site-menu:not([hidden]) {
+    display:grid;place-items:center;cursor:pointer;margin-left:auto;z-index:2;
+    width:44px;padding:0;border:0;background:transparent;color:var(--ink);
+  }
+  .site-menu path {transform-origin:center;transition:transform .19s ease-out,opacity .12s}
+  .site-menu[aria-expanded=true] path:first-child {transform:rotate(45deg) translateY(7px)}
+  .site-menu[aria-expanded=true] path:nth-child(2) {opacity:0}
+  .site-menu[aria-expanded=true] path:last-child {transform:rotate(-45deg) translateY(-7px)}
+
+  /* Centre the reveal on the 44px toggle. A radius of 142% covers
+     the full diagonal even when the button is right in the corner. */
+  .bar .site-menu:not([hidden]) + nav {
+    position:fixed;inset:0;display:grid;visibility:hidden;
+    clip-path:circle(var(--menu-radius,0%) at var(--menu-origin));
+    height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;
+    grid-template-rows:1fr auto;justify-items:center;gap:12px;
+    padding:max(var(--header),9dvh) 18px max(13dvh,env(safe-area-inset-bottom),16px);
+    --dim:#b3c1e1;--mute:#c2cdeb;--soft:#d9e3ff;
+    background:url('/images/menu-sky.svg') center / auto 100% no-repeat,
+      radial-gradient(circle farthest-corner at var(--menu-origin),#5266a5 0%,#32477e 20%,#1b2b51 45%,transparent 78%),
+      radial-gradient(ellipse 105% 62% at 0% 112%,#304171,transparent),
+      #101931;
+  }
+  .bar nav.menu-animated {
+    transition:--menu-radius var(--menu-close),visibility 0s .25s;
+  }
+  .bar .site-menu[aria-expanded=true] + nav {
+    visibility:visible;--menu-radius:142%;
+    transition:--menu-radius .34s cubic-bezier(.28,.35,.42,1);
+  }
+  .bar .site-menu:not([hidden]) + nav .destinations {
+    display:flex;flex-direction:column;align-items:center;
+    gap:clamp(4px,1.5dvh,16px);
+  }
+  #site-nav .destinations a {
+    display:flex;padding:0 10px;height:clamp(50px,7.6dvh,70px);
+    font-size:clamp(32px,min(10vw,5dvh),42px);
+    letter-spacing:-.036em;font-weight:285;color:var(--dim);
+  }
+  #site-nav .destinations a:is(.on,.tracking,:focus-visible) {
+    color:var(--ink);text-shadow:0 0 25px #aec6ff52;
+  }
+  #site-nav:has(.destinations a.tracking) .destinations a.on:not(.tracking) {color:var(--dim);text-shadow:none}
+  .site-menu:not([hidden]) + #site-nav .menu-contact {
+    display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:0;
+  }
+  .bar .menu-contact .profiles {margin:0;gap:clamp(10px,4vw,25px)}
+  #site-nav .menu-contact a {width:44px;padding:0;color:var(--soft)}
+  #site-nav .menu-contact .profiles svg {scale:1.1}
+  #site-nav .menu-contact .menu-mail {width:auto;padding-inline:8px;font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+  #site-nav .menu-contact a:is(.tracking,:focus-visible) {color:white}
+  .bar .site-menu[hidden] + #site-nav {gap:0;margin-inline:auto}
+  .bar .site-menu[hidden] + #site-nav a {font-size:14px;padding-inline:9px}
+}
+@media (max-width:800px) and (max-height:490px) {
+  .bar .site-menu:not([hidden]) + nav {
+    padding-block:46px max(8px,env(safe-area-inset-bottom));gap:6px;
+  }
+  .bar .site-menu:not([hidden]) + nav .destinations {gap:2px}
+  #site-nav .destinations a {height:44px;font-size:30px}
+}
+
+/* Keep the star at the same coordinates on Home and About. */
+@media (max-width:820px) {
+  :root {--north-top:clamp(86px,13svh,128px)}
+}
+#star-pages {position:relative;padding-top:var(--north-top);overflow-anchor:none}
+.north {
+  position:relative;isolation:isolate;display:flex;flex-direction:column;margin:auto;
+  align-items:center;width:12rem;max-width:100%;color:#c1ceef;vertical-align:top;cursor:pointer;
+}
+.beacon {display:grid;place-items:center;position:relative;pointer-events:none}
+.beacon::before,.north .beacon::after {
+  content:'';position:absolute;border-radius:50%;pointer-events:none;
+}
+.beacon::before {
+  width:170px;height:170px;
+  background:radial-gradient(closest-side,#c5d3ff73,#91aaff33 34%,#738eed0a 69%,transparent);
+}
+.north .beacon::after {
+  width:96px;height:96px;border:1px dashed #bbccff88;
+  opacity:0;transition:opacity .22s;animation:spin 18s linear infinite paused;
+}
+.north:is(:hover,:focus-visible) .beacon::after {opacity:1;animation-play-state:running}
+.beacon svg {filter:drop-shadow(0 0 5px #dce5ff)}
+.north-title {
+  margin-top:23px;text-transform:uppercase;
+  font:400 12px/1.6 var(--mono);letter-spacing:.17em;padding-left:.17em;
+}
+.north-hint {margin-top:4px;color:#a6b6da;font:350 14px/1.5 var(--sans);transition:color .4s}
+.north:is(:hover,:focus-visible) .north-hint {color:white}
+.north:focus-visible {outline:1px dashed var(--acc);outline-offset:6px;border-radius:5px}
+.mist {
+  position:absolute;z-index:-1;pointer-events:none;top:-20px;left:50%;translate:-50% 0;
+  width:clamp(300px,38vw,540px);height:calc(224px + var(--horizon,110px));
+  background:radial-gradient(ellipse closest-side at 53% 52%,#a1afda17,transparent);
+  transition:opacity .5s;
+}
+.mist::before,.mist::after {
+  content:'';position:absolute;inset:15% 23% 2%;
+  background:radial-gradient(ellipse closest-side,#c6d6ff17,transparent);
+  animation:drift 17s ease-in-out alternate infinite;
+}
+.mist::after {inset:30% 17% -8% 30%;opacity:.73;animation-direction:alternate-reverse;animation-duration:12s}
+@keyframes drift {from {transform:translate(-9%,-4%) rotate(-12deg)}to {transform:translate(5%,5%) rotate(16deg)}}
+body[data-page=about] .north .mist {opacity:.5;top:-58px}
+@view-transition {navigation:auto}
+@media (max-width:800px) and (prefers-reduced-motion:no-preference) {
+  /* Capture the entire open menu as one layer. Only the incoming page
+     is underneath when the circle shrinks back to the button. */
+  html.menu-open {view-transition-name:menu-cover}
+  html.menu-open :is(.bar,#sky,.north .beacon) {view-transition-name:none}
+  ::view-transition-group(menu-cover) {z-index:10;animation:none}
+  ::view-transition-new(root):only-child {animation:none}
+  ::view-transition-old(menu-cover) {animation:close-menu var(--menu-close) both}
+  @keyframes close-menu {
+    from {clip-path:circle(142% at var(--menu-origin))}
+    to {clip-path:circle(0% at var(--menu-origin))}
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .bar {view-transition-name:site-bar}
+  #sky {view-transition-name:distant-sky}
+  html:not(.scrolled) .north .beacon {view-transition-name:north-star}
+  ::view-transition-group(*) {animation-duration:.16s}
+  ::view-transition-old(root) {animation:sky-out .10s ease-in both}
+  ::view-transition-new(root) {animation:sky-in .12s .08s ease-out both}
+  /* Skip the browser's automatic position and size interpolation. */
+  ::view-transition-group(north-star) {animation-name:none}
+  ::view-transition-image-pair(north-star) {overflow:visible}
+  @keyframes sky-out {to {opacity:0}}
+  @keyframes sky-in {from {opacity:0}}
+  .north-out :is(.star-map,.profile,.north-title,.north-hint,#sitefoot) {
+    opacity:0;transition:opacity .15s ease;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
+}
+/* The centre stays opaque, with the night sky fading in at the edges. */
+.profile .essay, .profile .aim, #sitefoot .sf-base, #pages :is(#work,.reading) {
+  background:var(--night);
+  box-shadow:0 0 32px 12px var(--night);
+}
+.north::before {
+  content:"";position:absolute;inset:86px 0 -4px;z-index:-2;pointer-events:none;
+  background:var(--night);box-shadow:0 0 16px 6px var(--night);
+}
+.north-owner {display:none}
+body[data-page=about] .north-owner {display:inline}
+body[data-page=about] .north {z-index:2;padding-bottom:22px}
+body[data-page=about] .north::before {bottom:22px}
+body[data-page=about] .north-hint {
+  position:absolute;bottom:calc(100% + 30px);left:50%;translate:-50% 0;
+  margin:0;white-space:nowrap;visibility:hidden;opacity:0;transition:opacity .18s ease;
+  background:var(--night);box-shadow:0 0 12px 4px var(--night);
+}
+/* Keep the hover target continuous between the hint and the star. */
+body[data-page=about] .north-hint::after {content:"";position:absolute;inset:100% 0 -30px}
+body[data-page=about] .north:is(:hover,:focus-visible) .north-hint {visibility:visible;opacity:1}
+@media (hover:none) {
+  body[data-page=about] .north-hint {visibility:visible;opacity:1}
+}
+.profile {
+  max-width:620px;width:calc(100% - 2 * var(--inset));margin:-8px auto 0;
+  color:var(--soft);font-size:var(--reading-size);font-weight:360;line-height:1.75;
+}
+.profile p {margin:0;text-wrap:pretty}
+.profile .aim {
+  max-width:540px;margin-inline:auto;text-align:center;text-wrap:balance;
+  color:var(--ink);font-size:clamp(19px,2vw,22px);line-height:1.52;letter-spacing:-.015em;
+}
+.profile .essay {display:flow-root;margin-top:clamp(42px,7svh,76px)}
+.profile .portrait {
+  float:left;width:calc(100% / 3);height:auto;margin:4px clamp(14px,3vw,22px) 14px 0;
+  border-radius:50%;object-fit:cover;shape-outside:circle(50%) border-box;shape-margin:18px;
+  box-shadow:0 0 0 1px #afc4ff55,0 0 32px #91adff20;
+}
+.profile .essay p + p {margin-top:1.15em}
+.profile p a,.reading p a {color:#b6caff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6277ae}
+.profile p a:hover,.reading p a:hover {color:white}
+
+/* Keep the measure consistent from a tablet through a wide desktop. */
+#pages #work.wrap,#blog .page.wrap,body:has(#work) #sitefoot .wrap {max-width:calc(740px + 2 * var(--inset))}
+#pages .reading,body:has(#pages .reading) #sitefoot .wrap {max-width:calc(640px + 2 * var(--inset));overflow-wrap:anywhere}
+#post .bl-head p {margin:0}
+#post .bl-fig img {display:block;max-width:100%;height:auto;border-radius:12px}
+#post .bl-art a {overflow-wrap:anywhere}
+#post .bl-conn {max-width:none}
+#post .bl-conn .mono,#post .bl-conn .bl-sm {flex:none}
+#post .bl-pn > span:empty {display:none}
+#post .bl-pn a:first-child {text-align:left}
+#post .bl-pn span:empty + a {grid-column:-2/-1}
+#blog .topics {margin:-18px 0 26px}
+#blog .bl-filter button:focus-visible {outline:2px solid var(--acc);outline-offset:2px}
+
+#sitefoot {position:relative;z-index:1;padding-top:44px}
+body[data-page=about] #sitefoot .wrap {max-width:calc(620px + 2 * var(--inset))}
+#sitefoot .sf-base {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:26px 0 38px;border-top:1px solid var(--line);font-size:15px;
+}
+#sitefoot .sf-contact {display:flex;flex-direction:column;align-items:flex-start}
+#sitefoot a {display:inline-flex;align-items:center;color:var(--mute);transition:color .2s}
+#sitefoot .sf-contact a {min-height:44px;margin-block:-6px;overflow-wrap:anywhere;max-width:100%}
+#sitefoot .profiles {display:flex;gap:6px;margin-right:-10px}
+#sitefoot .profiles a {width:44px;height:44px;justify-content:center}
+#sitefoot a:is(:hover,:focus-visible) {color:white}
+@media (max-width:560px) {
+  #sitefoot .sf-base {flex-direction:column;gap:10px;padding-block:24px max(28px,env(safe-area-inset-bottom))}
+  #sitefoot .sf-contact {align-items:center}
+  #sitefoot .profiles {margin:0}
+}

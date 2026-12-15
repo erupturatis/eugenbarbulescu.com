@@ -1,0 +1,10 @@
+---
+import Beacon from './Beacon.astro';
+const { href, label, hint } = Astro.props;
+---
+<a class="north" href={href} aria-label={label}>
+  <span class="mist" aria-hidden="true"></span>
+  <Beacon ray="north-ray" />
+  <span class="north-title"><span class="north-owner">My </span>North Star</span>
+  <span class="north-hint">{hint}</span>
+</a>

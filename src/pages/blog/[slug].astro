@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { POSTS, postParts } from '../../lib/blog.js';
+import { PROJECTS } from '../../lib/work.js';
+import { SITE } from '../../data/site.js';
+
+export function getStaticPaths() {
+  const slugs = new Set(POSTS.map(post => post.slug));
+  for (const project of PROJECTS) if (project.article) slugs.add(project.article);
+  return [...slugs].map(slug => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug;
+const project = PROJECTS.find(entry => entry.article === slug);
+// A linked project has a stable URL even before its article is published.
+// Never read the draft body or substitute another published post.
+const post = POSTS.some(entry => entry.slug === slug) ? postParts(slug) : null;
+const p = post?.p;
+const site = (Astro.site ?? Astro.url.origin).toString();
+const jsonld = p && {
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.ex,
+  datePublished: p.iso, url: new URL(`/blog/${p.slug}/`, site).href, keywords: p.tags.join(', '),
+  author: { '@type': 'Person', '@id': site + '#person', name: SITE.fullName, url: site }
+};
+---
+<Base title={`${p?.title ?? project.title} · ${SITE.fullName}`} page="post" skyOpacity={.75}
+  noindex={!p} description={p?.ex ?? project?.oneLiner} ogType={p ? 'article' : 'website'} jsonld={jsonld}>
+  <main id="pages">
+    <section class="pg" id="post">
+      <div class="page wrap reading">
+        <a class="bl-back" href="/work/">← All work</a>
+        <header class="bl-head hl">
+          {p?.tags[0] && <p class="eyebrow bl-tag">{p.tags[0]}</p>}
+          <h1 class="bl-title">{p?.title ?? project.title}</h1>
+          <p class="mono bl-meta">{p ? <time datetime={p.iso}>{p.date}</time> : 'Article in progress'}</p>
+        </header>
+        {post && <article class="bl-art hlc" set:html={post.body}></article>}
+        {project && <p><a href={project.href ?? `/work/${project.key}/`}>Open {project.title} →</a></p>}
+        {post?.conn && <aside class="bl-conn hl" aria-label="Connected stars">
+          <p class="eyebrow">Connected stars</p>
+          <ul set:html={post.conn}></ul>
+        </aside>}
+        {post && POSTS.length > 1 && <nav class="bl-pn" aria-label="More notes" set:html={post.pn}></nav>}
+      </div>
+    </section>
+  </main>
+</Base>
