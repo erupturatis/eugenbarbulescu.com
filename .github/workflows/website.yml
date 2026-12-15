@@ -53,6 +53,7 @@ jobs:
           npm run check:lab
           npm run build
           npm run check:site
+          node scripts/check-counts.mjs
           npx --no-install wrangler deploy --dry-run
       - name: Publish the checked files to Cloudflare
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -79,5 +79,6 @@ const cur = k => (navOn === k ? 'page' : undefined);
 {homeData && <script type="application/json" id="sky-data" set:html={JSON.stringify(homeData)} />}
 {homeData && <script is:inline src={`/js/home.js?v=${v('home.js')}`}></script>}
 {page !== 'lab' && <script is:inline src={`/js/site.js?v=${v('site.js')}`}></script>}
+{canonical && <script is:inline defer src={`/js/count.js?v=${v('count.js')}`}></script>}
 </body>
 </html>

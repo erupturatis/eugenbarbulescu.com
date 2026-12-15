@@ -78,6 +78,27 @@ The deploy script builds the site, verifies metadata and internal links and publ
 3. Add the Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the website repository. Scope the token to the account and zone with Worker deploy and custom domain access. A missing credential fails the deployment.
 4. Pull requests run checks. Pushes to website main and manual runs on main also deploy. Do not enable a second deployment integration for the same Worker.
 
+## Traffic and social clicks
+
+Cloudflare D1 → eugen-site-counts → Console. Use this query for the last 30 UTC days.
+
+```sql
+SELECT source, event, SUM(total) AS total FROM daily
+WHERE day >= date('now','-29 days') GROUP BY source, event ORDER BY total DESC;
+```
+
+A view counts a page load. Other events count outbound clicks. Use links such as
+`/work/linear-algebra/?utm_source=hn` with `hn`, `reddit`, `x`, `youtube`, `github` or `linkedin`.
+Attribution applies to the current document only. Later page loads can show up as internal.
+The counters do not measure unique people or follows. They respect Do Not Track and Global Privacy Control.
+No cookies, identifiers, full URLs or raw referrers go into the counters. The only stored data is the daily sum for each allowed combination.
+
+To use your own database, change the D1 binding in wrangler.jsonc and initialize it once.
+
+```sql
+CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, source TEXT NOT NULL, page TEXT NOT NULL, event TEXT NOT NULL, total INTEGER NOT NULL, PRIMARY KEY (day,source,page,event)) WITHOUT ROWID;
+```
+
 ## After launch: getting found
 
 1. [Google Search Console](https://search.google.com/search-console): add the domain,

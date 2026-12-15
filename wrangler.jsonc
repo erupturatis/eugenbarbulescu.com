@@ -7,7 +7,13 @@
   "routes": [
     { "pattern": "eugenbarbulescu.com", "custom_domain": true }
   ],
+  "main": "./worker.js",
+  "d1_databases": [
+    { "binding": "COUNTS", "database_name": "eugen-site-counts", "database_id": "191cacc2-a0ed-481b-b4ce-a770d789d562" }
+  ],
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/count"],
     "directory": "./dist",
     // /about → /about/ and so on
     "html_handling": "auto-trailing-slash",
