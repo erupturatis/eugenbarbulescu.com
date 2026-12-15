@@ -5,16 +5,39 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
 
 concurrency:
   group: website-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
+  playground:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - name: Compare live playground revision to GitHub
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ vars.PLAYGROUND_REPOSITORY || format('{0}/linear-algebra-playground', github.repository_owner) }}
+          REF: ${{ vars.PLAYGROUND_REF || 'main' }}
+        run: |
+          latest=$(gh api "repos/$REPO/commits/$REF" --jq .sha)
+          live=$(curl --fail --silent --show-error --retry 2 https://eugenbarbulescu.com/playground-version.txt)
+          if [ "$latest" != "$live" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
   site:
+    needs: playground
+    if: "!cancelled() && (github.event_name != 'schedule' || needs.playground.outputs.changed == 'true')"
     runs-on: ubuntu-latest
     timeout-minutes: 12
     defaults:
@@ -52,6 +75,7 @@ jobs:
           npm test
           npm run check:lab
           npm run build
+          git -C ../linear-algebra-playground rev-parse HEAD > dist/playground-version.txt
           npm run check:site
           node scripts/check-counts.mjs
           npx --no-install wrangler deploy --dry-run

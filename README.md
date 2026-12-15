@@ -57,7 +57,7 @@ to the corresponding article when available or to the selected star.
 
 ## Deploy on Cloudflare
 
-The website and the playground are separate repositories. Only the website's `dist/` is uploaded. This static Worker does not need an Astro server adapter or a separate Cloudflare Git build. Keep the public production origin in `.env.production` and credentials in the dashboard or local Wrangler login. The development server keeps its noindex default. Run `SITE_URL='' npm run build` for a non-indexable preview. The production checker rejects such previews.
+The website and the playground are separate repositories. Cloudflare serves `dist/` as static assets. Only the counter endpoint needs a Worker script. The site does not need an Astro server adapter or a separate Cloudflare Git build. Keep the public production origin in `.env.production` and credentials in the dashboard or local Wrangler login. The development server keeps its noindex default. Run `SITE_URL='' npm run build` for a non-indexable preview. The production checker rejects such previews.
 
 ### First deployment from your Mac
 
@@ -69,12 +69,12 @@ npm test && npm run check:lab
 npm run deploy
 ```
 
-The deploy script builds the site, verifies metadata and internal links and publishes the files. Wrangler configures the apex custom domain and disables workers.dev and preview URLs. To support www, add a proxied www DNS record and a Cloudflare redirect rule to the apex preserving the path and query. Verify HTTPS, /robots.txt and /sitemap-index.xml after launch.
+The deploy script builds the site, verifies metadata and internal links and publishes the files. Wrangler configures the apex custom domain and disables workers.dev and preview URLs. Cloudflare redirects www to the apex using a proxied CNAME and a separate redirect rule preserving the path and query. Verify HTTPS, /robots.txt and /sitemap-index.xml after launch.
 
 ### Automatic deployments
 
 1. Put the playground on GitHub first, then the website. The [workflow](.github/workflows/website.yml) defaults to `linear-algebra-playground` under the website owner's account. Override with a GitHub Actions variable `PLAYGROUND_REPOSITORY` in `owner/repo` format. A private playground also needs the Actions secret `PLAYGROUND_READ_TOKEN` with read access to that repository's contents.
-2. Set `PLAYGROUND_REF` to a reviewed commit SHA or tag for reproducible releases. By default it uses the playground's main branch. Changing the playground alone never deploys the site. Update the pin if used and run the Website workflow on main to pick up a new version.
+2. Set `PLAYGROUND_REF` to a reviewed commit SHA or tag for reproducible releases. By default it uses the playground's main branch. Once per hour the website checks for a newer playground revision and deploys only if the commit changed. To publish immediately, use Actions → Website → Run workflow on main. A pinned revision stays fixed until you update the pin.
 3. Add the Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the website repository. Scope the token to the account and zone with Worker deploy and custom domain access. A missing credential fails the deployment.
 4. Pull requests run checks. Pushes to website main and manual runs on main also deploy. Do not enable a second deployment integration for the same Worker.
 
