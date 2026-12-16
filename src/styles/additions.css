@@ -167,10 +167,19 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 }
 #star-pages {position:relative;padding-top:var(--north-top);overflow-anchor:none}
 .north {
-  position:relative;isolation:isolate;display:flex;flex-direction:column;margin:auto;
-  align-items:center;width:12rem;max-width:100%;color:#c1ceef;vertical-align:top;cursor:pointer;
+  position:relative;z-index:2;display:flex;flex-direction:column;margin:auto;
+  align-items:center;width:12rem;max-width:100%;color:#dce5ff;vertical-align:top;cursor:pointer;
+  transition:color .22s;
 }
-.beacon {display:grid;place-items:center;position:relative;pointer-events:none}
+/* Keep the whole halo and the former caption area tappable as the star shrinks. */
+.north::after {content:"";position:absolute;inset:-7px 0 0}
+body[data-page=home] .north::after {bottom:-25px}
+.beacon {
+  display:grid;place-items:center;position:relative;pointer-events:none;
+  padding:6px;margin:-7px;border:1px solid #afc1f56e;border-radius:50%;
+  box-shadow:0 0 16px #789fff0b,inset 0 0 14px #789fff0b;
+  transition:border-color .22s;
+}
 .beacon::before,.north .beacon::after {
   content:'';position:absolute;border-radius:50%;pointer-events:none;
 }
@@ -179,23 +188,33 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   background:radial-gradient(closest-side,#c5d3ff73,#91aaff33 34%,#738eed0a 69%,transparent);
 }
 .north .beacon::after {
-  width:96px;height:96px;border:1px dashed #bbccff88;
+  inset:-1px;border:1px dashed #bbccffbb;
   opacity:0;transition:opacity .22s;animation:spin 18s linear infinite paused;
 }
+.north:is([data-pressed],:focus-visible) {color:white}
+.north:is([data-pressed],:focus-visible) .beacon {border-color:transparent}
 .north:is([data-pressed],:focus-visible) .beacon::after {opacity:1;animation-play-state:running}
 @media (hover:hover) {
+  .north:hover .beacon {border-color:transparent}
   .north:hover .beacon::after {opacity:1;animation-play-state:running}
   .north:hover .north-hint {color:white}
 }
-@media (hover:none) {
-  .north .beacon::after {transition:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .north .beacon {transition:border-color .22s,scale .25s ease-out}
+  .north:hover:active .beacon {scale:.8;transition-duration:.085s}
+  .north:hover .north-title::after {translate:3px 0;color:#d8e4ff}
 }
 .beacon svg {filter:drop-shadow(0 0 5px #dce5ff)}
 .north-title {
-  margin-top:23px;text-transform:uppercase;
+  position:relative;margin-top:22px;text-transform:uppercase;
   font:400 12px/1.6 var(--mono);letter-spacing:.17em;padding-left:.17em;
 }
-.north-hint {margin-top:4px;color:#a6b6da;font:350 14px/1.5 var(--sans);transition:color .4s}
+body[data-page=home] .north-title::after {
+  content:"→";position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-55%);
+  font:400 18px/1 var(--sans);color:#a7bfff;transition:translate .22s,color .22s;
+}
+body[data-page=home] .north-hint {display:none}
+.north-hint {color:#a6b6da;font:350 14px/1.5 var(--sans)}
 .north:is([data-pressed],:focus-visible) .north-hint {color:white}
 .north:focus-visible {outline:1px dashed var(--acc);outline-offset:6px;border-radius:5px}
 .mist {
@@ -249,7 +268,7 @@ body[data-page=about] .north .mist {opacity:.5;top:-58px}
 }
 .north-owner {display:none}
 body[data-page=about] .north-owner {display:inline}
-body[data-page=about] .north {z-index:2;padding-bottom:22px}
+body[data-page=about] .north {padding-bottom:22px}
 body[data-page=about] .north::before {bottom:22px}
 body[data-page=about] .north-hint {
   position:absolute;bottom:calc(100% + 30px);left:50%;translate:-50% 0;
