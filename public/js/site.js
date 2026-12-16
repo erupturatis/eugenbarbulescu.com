@@ -5,7 +5,7 @@ const header = menu.closest('.bar');
 menu.hidden = false;
 const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
 const mobile = matchMedia('(max-width: 800px)');
-const background = document.querySelectorAll('body > main, body > #app, body > #pages, #sitefoot, #abody');
+const background = document.querySelectorAll('body > main, #sitefoot');
 const nav = header.querySelector('nav');
 function highlight(link = null) {
   header.querySelector('a.tracking')?.classList.remove('tracking');
@@ -46,16 +46,15 @@ document.addEventListener('keydown', e => {
 });
 nav.addEventListener('click', e => {
   const link = e.target.closest('a');
-  if (!isOpen() || !link) return;
+  if (!isOpen() || !link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   // Keep the outgoing document covered until the destination can paint.
   if (link.closest('.destinations') && link.pathname !== location.pathname) return;
   setMenu(false);
   menu.focus({preventScroll:true});
 });
 mobile.addEventListener('change', () => {
-  nav.classList.remove('menu-animated');
   const focus = document.activeElement;
-  setMenu(false);
+  resetMenu();
   if (mobile.matches && (nav.contains(focus) || focus.closest('.identity'))) menu.focus();
   if (!mobile.matches && (focus === menu || focus.matches('.mobile-home') || focus.closest('.menu-contact'))) header.querySelector('.brand').focus();
 });
@@ -64,8 +63,9 @@ function resetMenu() {
   nav.classList.remove('menu-animated');
   setMenu(false);
 }
-window.addEventListener('pagereveal', resetMenu);
-window.addEventListener('pageshow', resetMenu);
+resetMenu();
+// A tap during the reveal should capture a complete cover, not half a page.
+addEventListener('pageswap', () => nav.classList.remove('menu-animated'));
 
 /* ---- sky behind the inner pages: seeded, so it is the same on every visit ---- */
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -84,59 +84,75 @@ const par = () => {
   layers.forEach(L => L.style.transform = `translateY(${(-distance * L.dataset.k).toFixed(1)}px)`);
 };
 calm.addEventListener('change', par);
-addEventListener('pageshow', par);
+par();
+addEventListener('resize', par);
 addEventListener('scroll', () => { if (!praf) praf = requestAnimationFrame(par); }, {passive: true});
 
-/* ---- page transitions ---- */
-const R = document.documentElement;
-const kindOf = p => { if (p === '/' || p === '/index.html') return 'home';
-  const m = p.match(/^\/(about|work|blog|story|lab)\/(?:([^/]+)\/?)?$/); if (!m) return null;
-  return m[1] === 'blog' && m[2] ? 'post' : m[1]; };
-let busy = 0;
-const after = (ms, f) => { busy = setTimeout(f, calm.matches ? 0 : ms); };
-function leave(href) {
-  R.classList.add('pg-out');
-  after(110, () => { location.href = href; });
+/* Native navigation can skip a transition, especially on a quick Back.
+   Fade in the live content in that case, without delaying the next click. */
+function enter() {
+  if (calm.matches || document.querySelector('#app.opening')) return;
+  for (const element of background) {
+    element.animate({opacity:[0,1]},{duration:180,easing:'ease-out'});
+  }
 }
+let restored = false;
+addEventListener('pageshow', e => {
+  restored = e.persisted;
+  if (restored) {
+    resetMenu();
+    if (!('onpagereveal' in window)) enter();
+  }
+  par();
+});
+function arrive({viewTransition}) {
+  if (!viewTransition) {
+    if (restored || document.referrer.startsWith(location.origin + '/')) enter();
+    return;
+  }
+  viewTransition.ready.catch(() => {
+    if (!document.hidden) enter();
+  });
+  // While the old page shrinks away, the browser sends taps on its
+  // snapshot to <html>. Keep the same button usable throughout.
+  if (!mobile.matches) return;
+  function reopen(e) {
+    if (e.target !== document.documentElement || e.button || !mobile.matches) return;
+    const rect = menu.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom) return;
+    viewTransition.skipTransition();
+    setMenu(true);
+  }
+  document.addEventListener('click', reopen);
+  viewTransition.finished.finally(() => document.removeEventListener('click', reopen));
+}
+if ('onpagereveal' in window) addEventListener('pagereveal', arrive);
+else arrive({});
+
 document.addEventListener('click', e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const a = e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
-  const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
-  const to = kindOf(u.pathname); if (!to) return;
-  if (u.pathname === location.pathname) {
-    if (!u.hash && !location.hash) {
-      e.preventDefault();
-      scrollTo({top:0,behavior:calm.matches ? 'instant' : 'smooth'});
-    }
-    return;
-  }
-  if (isOpen() && nav.contains(a)) return;
-  if (busy) { e.preventDefault(); return; }
-  const throughStar = (to === 'about' && document.body.dataset.page === 'home') ||
-    (to === 'home' && document.body.dataset.page === 'about');
-  // Native page transitions share the beacon and navigation, even on Back.
-  if (calm.matches || ('onpageswap' in window && document.startViewTransition)) return;
-  if (throughStar) {
+  const a = e.target.closest('a[href]');
+  if (!a || a.target || a.hasAttribute('download')) return;
+  if (a.origin === location.origin && a.pathname === location.pathname &&
+      a.search === location.search && !a.hash && !location.hash) {
     e.preventDefault();
-    R.classList.add('north-out');
-    after(180, () => { location.href = u.href; });
-    return;
+    scrollTo({top:0,behavior:calm.matches ? 'instant' : 'smooth'});
   }
-  e.preventDefault();
-  leave(u.href);
 });
 
 /* fetch the next page while the pointer is on its way, so the arrive half follows straight on */
 const warmed = new Set();
-const warm = e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.matches('.north')) return;
-  const u = new URL(a.href, location.href); if (u.origin !== location.origin || !kindOf(u.pathname) || u.pathname === location.pathname || warmed.has(u.pathname)) return;
-  warmed.add(u.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l); };
+function warm(e) {
+  const a = e.target.closest?.('a[href]');
+  if (!a || a.matches('.north') || a.origin !== location.origin ||
+      a.pathname === location.pathname || warmed.has(a.pathname)) return;
+  warmed.add(a.pathname);
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.href = a.pathname;
+  document.head.appendChild(link);
+}
 ['pointerover', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, warm, {passive: true}));
-
-addEventListener('pageshow', () => {
-  clearTimeout(busy);
-  busy = 0;
-  R.classList.remove('pg-out','north-out');
-});
 
 }

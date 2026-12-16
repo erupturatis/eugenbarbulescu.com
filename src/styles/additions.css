@@ -60,18 +60,12 @@ body {font-family:var(--sans);color:var(--ink)}
   opacity:var(--dot-opacity,0);transition:opacity var(--nav-fade);
 }
 .bar .destinations {display:contents}
-.bar .site-menu,.bar nav .mobile-home,.bar .menu-contact {display:none}
-/* Keep link hit testing in sync with the visible edge of the circle. */
-@property --menu-radius {
-  syntax:"<percentage>";
-  inherits:false;
-  initial-value:0%;
-}
+.bar .site-menu,.bar .menu-sky,.bar nav .mobile-home,.bar .menu-contact {display:none}
 @media (max-width:800px) {
   :root {
-    --header:56px;--menu-inset:10px;
-    --menu-origin:calc(100% - var(--menu-inset) - 22px) calc(var(--header) / 2);
-    --menu-close:.25s cubic-bezier(.42,0,.7,1);
+    --header:64px;--menu-inset:5px;--menu-size:60px;
+    --menu-origin:calc(100% - var(--menu-inset) - var(--menu-size) / 2) calc(var(--header) / 2);
+    --menu-close:.28s cubic-bezier(.4,0,.55,1);
   }
   html.menu-open {overflow:hidden}
   .bar {padding:0 var(--menu-inset) 0 12px}
@@ -79,34 +73,50 @@ body {font-family:var(--sans);color:var(--ink)}
   .bar .destinations a::before {left:-8px}
   .bar .site-menu:not([hidden]) {
     display:grid;place-items:center;cursor:pointer;margin-left:auto;z-index:2;
-    width:44px;padding:0;border:0;background:transparent;color:var(--ink);
+    width:var(--menu-size);height:var(--menu-size);padding:0;border:0;background:transparent;color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
   }
-  .site-menu path {transform-origin:center;transition:transform .19s ease-out,opacity .12s}
-  .site-menu[aria-expanded=true] path:first-child {transform:rotate(45deg) translateY(7px)}
-  .site-menu[aria-expanded=true] path:nth-child(2) {opacity:0}
-  .site-menu[aria-expanded=true] path:last-child {transform:rotate(-45deg) translateY(-7px)}
+  .site-menu::before,.site-menu::after,.site-menu span {
+    content:"";position:absolute;width:26px;height:2.4px;border-radius:2px;
+    background:currentColor;transition:translate .13s ease-out .09s,rotate .13s ease-in,opacity .12s .08s;
+  }
+  .site-menu::before {translate:0 -9px}
+  .site-menu::after {translate:0 9px}
+  .site-menu[aria-expanded=true]::before,.site-menu[aria-expanded=true]::after {translate:0 0;transition-delay:0s,.09s}
+  .site-menu[aria-expanded=true]::before {rotate:45deg}
+  .site-menu[aria-expanded=true] span {opacity:0;transition-delay:0s}
+  .site-menu[aria-expanded=true]::after {rotate:-45deg}
 
-  /* Centre the reveal on the 44px toggle. A radius of 142% covers
-     the full diagonal even when the button is right in the corner. */
   .bar .site-menu:not([hidden]) + nav {
     position:fixed;inset:0;display:grid;visibility:hidden;
-    clip-path:circle(var(--menu-radius,0%) at var(--menu-origin));
     height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;
     grid-template-rows:1fr auto;justify-items:center;gap:12px;
     padding:max(var(--header),9dvh) 18px max(13dvh,env(safe-area-inset-bottom),16px);
     --dim:#b3c1e1;--mute:#c2cdeb;--soft:#d9e3ff;
+  }
+  /* Only clip the backdrop. A composited clip on the nav itself can
+     leave visible links outside the hit area until the animation ends. */
+  .bar .site-menu:not([hidden]) + nav .menu-sky {
+    display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;
+    clip-path:circle(0% at var(--menu-origin));
     background:url('/images/menu-sky.svg') center / auto 100% no-repeat,
       radial-gradient(circle farthest-corner at var(--menu-origin),#5266a5 0%,#32477e 20%,#1b2b51 45%,transparent 78%),
       radial-gradient(ellipse 105% 62% at 0% 112%,#304171,transparent),
       #101931;
   }
-  .bar nav.menu-animated {
-    transition:--menu-radius var(--menu-close),visibility 0s .25s;
+  .bar nav.menu-animated {transition:visibility 0s .28s}
+  .bar nav.menu-animated .menu-sky {transition:clip-path var(--menu-close)}
+  .bar .site-menu[aria-expanded=true] + nav {visibility:visible;transition:none}
+  .bar .site-menu[aria-expanded=true] + nav .menu-sky {clip-path:circle(142% at var(--menu-origin))}
+  .bar .site-menu[aria-expanded=true] + nav.menu-animated .menu-sky {
+    transition:clip-path .36s cubic-bezier(.24,.35,.35,1);
   }
-  .bar .site-menu[aria-expanded=true] + nav {
-    visibility:visible;--menu-radius:142%;
-    transition:--menu-radius .34s cubic-bezier(.28,.35,.42,1);
+  .bar .site-menu:not([hidden])[aria-expanded=false] + nav > div {opacity:0}
+  .bar nav.menu-animated > div {transition:opacity .11s ease-in}
+  .bar .site-menu[aria-expanded=true] + nav.menu-animated > div {
+    transition:opacity .16s ease-out .13s;
   }
+  .bar .site-menu[aria-expanded=true] + nav.menu-animated > .menu-contact {transition-delay:.19s}
   .bar .site-menu:not([hidden]) + nav .destinations {
     display:flex;flex-direction:column;align-items:center;
     gap:clamp(4px,1.5dvh,16px);
@@ -188,7 +198,7 @@ body[data-page=about] .north .mist {opacity:.5;top:-58px}
   /* Capture the entire open menu as one layer. Only the incoming page
      is underneath when the circle shrinks back to the button. */
   html.menu-open {view-transition-name:menu-cover}
-  html.menu-open :is(.bar,#sky,.north .beacon) {view-transition-name:none}
+  html.menu-open .bar {view-transition-name:none}
   ::view-transition-group(menu-cover) {z-index:10;animation:none}
   ::view-transition-new(root):only-child {animation:none}
   ::view-transition-old(menu-cover) {animation:close-menu var(--menu-close) both}
@@ -199,19 +209,12 @@ body[data-page=about] .north .mist {opacity:.5;top:-58px}
 }
 @media (prefers-reduced-motion:no-preference) {
   .bar {view-transition-name:site-bar}
-  #sky {view-transition-name:distant-sky}
-  html:not(.scrolled) .north .beacon {view-transition-name:north-star}
-  ::view-transition-group(*) {animation-duration:.16s}
-  ::view-transition-old(root) {animation:sky-out .10s ease-in both}
-  ::view-transition-new(root) {animation:sky-in .12s .08s ease-out both}
-  /* Skip the browser's automatic position and size interpolation. */
-  ::view-transition-group(north-star) {animation-name:none}
-  ::view-transition-image-pair(north-star) {overflow:visible}
-  @keyframes sky-out {to {opacity:0}}
+  /* Flatten the sky with its page. A separate transition layer would
+     put the stars in front of opaque text and the constellation. */
+  ::view-transition-group(*) {animation-duration:.18s}
+  ::view-transition-old(root) {animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root) {animation:sky-in .18s ease-out both;mix-blend-mode:normal}
   @keyframes sky-in {from {opacity:0}}
-  .north-out :is(.star-map,.profile,.north-title,.north-hint,#sitefoot) {
-    opacity:0;transition:opacity .15s ease;
-  }
 }
 @media (prefers-reduced-motion:reduce) {
   ::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}

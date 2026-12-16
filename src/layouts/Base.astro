@@ -47,6 +47,9 @@ const cur = k => (navOn === k ? 'page' : undefined);
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 {canonical && jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+<!-- Load these together and finish the sky before a navigation snapshot. -->
+{homeData && <script is:inline defer blocking="render" src={`/js/home.js?v=${v('home.js')}`}></script>}
+{page !== 'lab' && <script is:inline defer blocking="render" src={`/js/site.js?v=${v('site.js')}`}></script>}
 <slot name="head" />
 </head>
 <body data-page={page}>
@@ -56,11 +59,10 @@ const cur = k => (navOn === k ? 'page' : undefined);
 <Profiles />
 </div>
 <button type="button" class="site-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav" hidden>
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-    <path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/>
-  </svg>
+  <span aria-hidden="true"></span>
 </button>
 <nav id="site-nav" aria-label="Main">
+  <span class="menu-sky" aria-hidden="true"></span>
   <div class="destinations">
     <a href="/" class:list={['mobile-home', on('home')]} aria-current={cur('home')}>Home</a>
     <a href="/work/" data-nav="work" class={on('work')} aria-current={cur('work')}>Work</a>
@@ -77,8 +79,6 @@ const cur = k => (navOn === k ? 'page' : undefined);
 {page !== 'lab' && <Footer />}
 
 {homeData && <script type="application/json" id="sky-data" set:html={JSON.stringify(homeData)} />}
-{homeData && <script is:inline src={`/js/home.js?v=${v('home.js')}`}></script>}
-{page !== 'lab' && <script is:inline src={`/js/site.js?v=${v('site.js')}`}></script>}
 {canonical && <script is:inline defer src={`/js/count.js?v=${v('count.js')}`}></script>}
 </body>
 </html>

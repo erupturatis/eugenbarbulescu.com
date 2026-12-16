@@ -423,7 +423,8 @@
   const hint = north.querySelector('.north-hint');
   const about = document.querySelector('#pages');
   const views = JSON.parse(document.querySelector('#star-views').textContent);
-  let switching = 0;
+  let fades = [];
+  let leaving = false;
 
   function showPage(page) {
     const view = views[page];
@@ -451,40 +452,60 @@
       document.querySelector('meta[property="og:url"]').content = canonical.href;
       document.querySelector('script[type="application/ld+json"]').textContent = JSON.stringify(view.jsonld);
     }
-    if (!app.hidden) {
-      measure();
-      restore();
-    }
+    if (!app.hidden) layoutHome();
   }
 
-  function fadeContent(out) {
-    const opacity = out ? [1,0] : [0,1];
-    for (const el of [app.hidden ? about : app, hint]) {
-      el.animate({opacity},{duration:out ? 85 : 115,easing:out ? 'ease-in' : 'ease-out'});
+  // Put the points and paths in place before the first navigation frame.
+  function layoutHome() {
+    measure();
+    restore();
+    cancelAnimationFrame(frame);
+    paint();
+  }
+
+  function stopFade() {
+    for (const fade of fades) {
+      fade.onfinish = null;
+      fade.cancel();
     }
+    fades = [];
+    leaving = false;
+  }
+  function fadeContent(out) {
+    const els = [app.hidden ? about : app, hint];
+    const start = fades.length ? Number(getComputedStyle(els[0]).opacity) : out ? 1 : 0;
+    stopFade();
+    if (calm.matches) return;
+    leaving = out;
+    fades = els.map(el => el.animate({opacity:[start,out ? 0 : 1]}, {
+      duration:out ? 100 : 170, easing:out ? 'ease-in' : 'ease-out', fill:'both'
+    }));
+    fades[0].onfinish = out ? swap : stopFade;
+  }
+  function swap() {
+    stopFade();
+    const page = app.hidden ? 'home' : 'about';
+    history.pushState(null,'',views[page].path);
+    showPage(page);
+    fadeContent(false);
   }
   north.addEventListener('click',e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (switching) return;
-    const page = app.hidden ? 'home' : 'about';
-    function swap() {
-      switching = 0;
-      history.pushState(null,'',views[page].path);
-      showPage(page);
-      if (!calm.matches) fadeContent(false);
-    }
     if (calm.matches) swap();
-    else {
-      fadeContent(true);
-      switching = setTimeout(swap,85);
-    }
+    else fadeContent(!leaving);
+  });
+  addEventListener('pagehide',() => {
+    stopFade();
+    app.classList.remove('opening');
   });
   addEventListener('popstate',() => {
-    clearTimeout(switching);
-    switching = 0;
+    stopFade();
     const page = location.pathname === views.about.path ? 'about' : 'home';
-    if (page !== document.body.dataset.page) showPage(page);
+    if (page !== document.body.dataset.page) {
+      showPage(page);
+      fadeContent(false);
+    }
   });
 
   new ResizeObserver(measure).observe(map);
@@ -493,10 +514,19 @@
   addEventListener('scroll',schedule,{passive:true});
   calm.addEventListener('change',() => { settled = false; schedule(); });
   addEventListener('hashchange',restore);
-  addEventListener('pageshow',e => {if (e.persisted) restore();});
-  measure();
-  restore();
-  if (!app.hidden && !pin && !calm.matches && scrollY===0 && !document.referrer.startsWith(location.origin + '/')) {
+  function revealSky() {
+    if (app.hidden || pin || calm.matches || scrollY !== 0) return;
+    map.animate({opacity:[0,1]},{duration:320,easing:'ease-out'});
+  }
+  addEventListener('pageshow',e => {
+    if (e.persisted && !app.hidden) {
+      layoutHome();
+      revealSky();
+    }
+  });
+  if (!app.hidden) layoutHome();
+  if (document.referrer.startsWith(location.origin + '/')) revealSky();
+  else if (!app.hidden && !pin && !calm.matches && scrollY===0) {
     app.classList.add('opening');
     setTimeout(()=>app.classList.remove('opening'),1950);
   }

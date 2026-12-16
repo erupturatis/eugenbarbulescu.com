@@ -39,9 +39,6 @@ html,body{margin:0;background:#05070D;overflow-x:hidden}body{overflow-x:clip;ove
 #sky i{position:absolute;border-radius:50%;background:#EBF0FF}
 #sky .L{position:absolute;left:0;top:0;width:100%;height:300vh;will-change:transform}
 
-/* page changes: the sky stays, the page fades */
-#app,#pages,#sitefoot,.north{transition:opacity .11s ease}
-.pg-out #app,.pg-out #pages,.pg-out #sitefoot,.pg-out .north{opacity:0}
 /* blocks of text over the sky: each paragraph of a post gets its own soft patch */
 .hlc>*:not(.bl-fig):not(.bl-code){position:relative;isolation:isolate}
 #blog .bl-filter{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 18px}
