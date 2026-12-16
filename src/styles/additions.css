@@ -11,6 +11,14 @@
 }
 body {font-family:var(--sans);color:var(--ink)}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Replace the browser's rectangular flash with feedback on the control. */
+html {-webkit-tap-highlight-color:transparent}
+.north,.bar,button,.caption label {-webkit-user-select:none;user-select:none}
+.north {-webkit-touch-callout:none;touch-action:manipulation}
+a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shadow:0 0 12px #9db4ff99}
+@media (prefers-reduced-motion:reduce) {
+  button[data-pressed] {opacity:.68}
+}
 .hl {position:relative;isolation:isolate}
 #sky .tw {animation:tw 5s ease-in-out infinite}
 @keyframes tw {50%{opacity:.35}}
@@ -74,18 +82,18 @@ body {font-family:var(--sans);color:var(--ink)}
   .bar .site-menu:not([hidden]) {
     display:grid;place-items:center;cursor:pointer;margin-left:auto;z-index:2;
     width:var(--menu-size);height:var(--menu-size);padding:0;border:0;background:transparent;color:var(--ink);
-    -webkit-tap-highlight-color:transparent;
   }
-  .site-menu::before,.site-menu::after,.site-menu span {
-    content:"";position:absolute;width:26px;height:2.4px;border-radius:2px;
+  .menu-icon {position:relative;display:grid;place-items:center;width:26px;height:20px;pointer-events:none}
+  .menu-icon::before,.menu-icon::after,.menu-icon i {
+    content:"";position:absolute;width:26px;height:1.8px;border-radius:2px;
     background:currentColor;transition:translate .13s ease-out .09s,rotate .13s ease-in,opacity .12s .08s;
   }
-  .site-menu::before {translate:0 -9px}
-  .site-menu::after {translate:0 9px}
-  .site-menu[aria-expanded=true]::before,.site-menu[aria-expanded=true]::after {translate:0 0;transition-delay:0s,.09s}
-  .site-menu[aria-expanded=true]::before {rotate:45deg}
-  .site-menu[aria-expanded=true] span {opacity:0;transition-delay:0s}
-  .site-menu[aria-expanded=true]::after {rotate:-45deg}
+  .menu-icon::before {translate:0 -9px}
+  .menu-icon::after {translate:0 9px}
+  .site-menu[aria-expanded=true] .menu-icon::before,.site-menu[aria-expanded=true] .menu-icon::after {translate:0 0;transition-delay:0s,.09s}
+  .site-menu[aria-expanded=true] .menu-icon::before {rotate:45deg}
+  .site-menu[aria-expanded=true] i {opacity:0;transition-delay:0s}
+  .site-menu[aria-expanded=true] .menu-icon::after {rotate:-45deg}
 
   .bar .site-menu:not([hidden]) + nav {
     position:fixed;inset:0;display:grid;visibility:hidden;
@@ -170,14 +178,21 @@ body {font-family:var(--sans);color:var(--ink)}
   width:96px;height:96px;border:1px dashed #bbccff88;
   opacity:0;transition:opacity .22s;animation:spin 18s linear infinite paused;
 }
-.north:is(:hover,:focus-visible) .beacon::after {opacity:1;animation-play-state:running}
+.north:is([data-pressed],:focus-visible) .beacon::after {opacity:1;animation-play-state:running}
+@media (hover:hover) {
+  .north:hover .beacon::after {opacity:1;animation-play-state:running}
+  .north:hover .north-hint {color:white}
+}
+@media (hover:none) {
+  .north .beacon::after {transition:none}
+}
 .beacon svg {filter:drop-shadow(0 0 5px #dce5ff)}
 .north-title {
   margin-top:23px;text-transform:uppercase;
   font:400 12px/1.6 var(--mono);letter-spacing:.17em;padding-left:.17em;
 }
 .north-hint {margin-top:4px;color:#a6b6da;font:350 14px/1.5 var(--sans);transition:color .4s}
-.north:is(:hover,:focus-visible) .north-hint {color:white}
+.north:is([data-pressed],:focus-visible) .north-hint {color:white}
 .north:focus-visible {outline:1px dashed var(--acc);outline-offset:6px;border-radius:5px}
 .mist {
   position:absolute;z-index:-1;pointer-events:none;top:-20px;left:50%;translate:-50% 0;
@@ -260,7 +275,9 @@ body[data-page=about] .north:is(:hover,:focus-visible) .north-hint {visibility:v
 }
 .profile .essay p + p {margin-top:1.15em}
 .profile p a,.reading p a {color:#b6caff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6277ae}
-.profile p a:hover,.reading p a:hover {color:white}
+@media (hover:hover) {
+  .profile p a:hover,.reading p a:hover {color:white}
+}
 
 /* Keep the measure consistent from a tablet through a wide desktop. */
 #pages #work.wrap,#blog .page.wrap,body:has(#work) #sitefoot .wrap {max-width:calc(740px + 2 * var(--inset))}
@@ -287,7 +304,10 @@ body[data-page=about] #sitefoot .wrap {max-width:calc(620px + 2 * var(--inset))}
 #sitefoot .sf-contact a {min-height:44px;margin-block:-6px;overflow-wrap:anywhere;max-width:100%}
 #sitefoot .profiles {display:flex;gap:6px;margin-right:-10px}
 #sitefoot .profiles a {width:44px;height:44px;justify-content:center}
-#sitefoot a:is(:hover,:focus-visible) {color:white}
+#sitefoot a:is([data-pressed],:focus-visible) {color:white}
+@media (hover:hover) {
+  #sitefoot a:hover {color:white}
+}
 @media (max-width:560px) {
   #sitefoot .sf-base {flex-direction:column;gap:10px;padding-block:24px max(28px,env(safe-area-inset-bottom))}
   #sitefoot .sf-contact {align-items:center}

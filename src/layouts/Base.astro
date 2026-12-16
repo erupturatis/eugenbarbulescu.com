@@ -50,6 +50,7 @@ const cur = k => (navOn === k ? 'page' : undefined);
 <!-- Load these together and finish the sky before a navigation snapshot. -->
 {homeData && <script is:inline defer blocking="render" src={`/js/home.js?v=${v('home.js')}`}></script>}
 {page !== 'lab' && <script is:inline defer blocking="render" src={`/js/site.js?v=${v('site.js')}`}></script>}
+<script is:inline defer src={`/js/press.js?v=${v('press.js')}`}></script>
 <slot name="head" />
 </head>
 <body data-page={page}>
@@ -59,7 +60,7 @@ const cur = k => (navOn === k ? 'page' : undefined);
 <Profiles />
 </div>
 <button type="button" class="site-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav" hidden>
-  <span aria-hidden="true"></span>
+  <span class="menu-icon" aria-hidden="true"><i></i></span>
 </button>
 <nav id="site-nav" aria-label="Main">
   <span class="menu-sky" aria-hidden="true"></span>

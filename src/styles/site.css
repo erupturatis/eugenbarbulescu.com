@@ -1,5 +1,6 @@
 body{margin:0;background:#05070D}
-a{color:#AEB7CF;text-decoration:none}a:hover{color:#FFFFFF}
+a{color:#AEB7CF;text-decoration:none}
+@media (hover:hover){a:hover{color:#FFFFFF}}
 html,body{margin:0;background:#05070D;overflow-x:hidden}body{overflow-x:clip;overflow-y:visible}
 #app{position:relative;width:100%;overflow:hidden}
 #story{width:100%}
