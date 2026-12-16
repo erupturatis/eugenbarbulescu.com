@@ -14,9 +14,11 @@
       return;
     }
     // Even a very short tap should show the press before it springs back.
-    motion.effect.updateTiming({easing:'ease-in'});
+    const menu = control.matches('.site-menu');
+    // Played backwards, this gives the menu icon a small rebound.
+    motion.effect.updateTiming({easing:menu ? 'cubic-bezier(.56,-.44,.78,.62)' : 'ease-in'});
     motion.finish();
-    motion.updatePlaybackRate(-.5);
+    motion.updatePlaybackRate(menu ? -.32 : -.5);
     motion.play();
   }
 
@@ -29,12 +31,13 @@
     press = {id:e.pointerId, control};
     if (calm.matches) return;
 
-    // Move the star inside its link so the entire hit area stays in place.
+    // Shrink the artwork while keeping the full touch target in place.
+    const menu = control.querySelector('.menu-icon');
     const star = control.querySelector('.beacon');
     const point = control.matches('.point') && control.querySelector('i');
     const row = control.matches('#work h3 a') && control.closest('article');
-    const face = star || point || row || control.querySelector('.menu-icon') || control;
-    const scale = star ? .80 : point ? .68 : row ? .98 : control.matches('a') ? .95 : .90;
+    const face = menu || star || point || row || control;
+    const scale = menu ? .58 : star ? .80 : point ? .68 : row ? .98 : control.matches('a') ? .95 : .90;
     press.motion = face.animate({scale:[1,scale]}, {duration:85,easing:'ease-out',fill:'forwards'});
   }, {capture:true, passive:true});
 
