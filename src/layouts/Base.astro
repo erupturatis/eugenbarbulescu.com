@@ -65,9 +65,9 @@ const cur = k => (navOn === k ? 'page' : undefined);
 <nav id="site-nav" aria-label="Main">
   <span class="menu-sky" aria-hidden="true"></span>
   <div class="destinations">
-    <a href="/" class:list={['mobile-home', on('home')]} aria-current={cur('home')}>Home</a>
-    <a href="/work/" data-nav="work" class={on('work')} aria-current={cur('work')}>Work</a>
-    <a href="/about/" id="nav-about" data-nav="about" class={on('about')} aria-current={cur('about')}>About</a>
+    <a href="/" class:list={['mobile-home', on('home')]} aria-current={cur('home')}><span>Home</span></a>
+    <a href="/work/" data-nav="work" class={on('work')} aria-current={cur('work')}><span>Work</span></a>
+    <a href="/about/" id="nav-about" data-nav="about" class={on('about')} aria-current={cur('about')}><span>About</span></a>
   </div>
   <div class="menu-contact">
     <Profiles mobile />
