@@ -9,15 +9,22 @@
     press = null;
     control.removeAttribute('data-pressed');
     if (!motion) return;
+    if (label) {
+      // A slide can interrupt the press halfway. Return from the visible
+      // scale, while a quick tap still gets the full press.
+      const from = e?.type === 'pointerup' ? .70 : getComputedStyle(label).scale;
+      motion.cancel();
+      label.animate({scale:[from,1]}, {duration:320,easing:'cubic-bezier(.22,.62,.44,1.34)'});
+      return;
+    }
     if (e?.type !== 'pointerup') {
       motion.cancel();
       return;
     }
     // Even a very short tap should show the press before it springs back.
-    // Played backwards, this gives the navigation labels a small rebound.
-    motion.effect.updateTiming({easing:label ? 'cubic-bezier(.56,-.44,.78,.62)' : 'ease-in'});
+    motion.effect.updateTiming({easing:'ease-in'});
     motion.finish();
-    motion.updatePlaybackRate(label ? -.32 : -.5);
+    motion.updatePlaybackRate(-.5);
     motion.play();
   }
 
@@ -32,12 +39,17 @@
 
     // Shrink the artwork while keeping the full touch target in place.
     const label = control.matches('.menu-open .destinations a') && control.firstElementChild;
-    press.label = label;
+    if (label) {
+      press.label = label;
+      const from = getComputedStyle(label).scale;
+      press.motion = label.animate({scale:[from,.70]}, {duration:125,easing:'ease-out',fill:'forwards'});
+      return;
+    }
     const star = control.querySelector('.beacon');
     const point = control.matches('.point') && control.querySelector('i');
     const row = control.matches('#work h3 a') && control.closest('article');
-    const face = label || star || point || row || control.querySelector('.menu-icon') || control;
-    const scale = label ? .70 : star ? .80 : point ? .68 : row ? .98 : control.matches('a') ? .95 : .90;
+    const face = star || point || row || control.querySelector('.menu-icon') || control;
+    const scale = star ? .80 : point ? .68 : row ? .98 : control.matches('a') ? .95 : .90;
     press.motion = face.animate({scale:[1,scale]}, {duration:85,easing:'ease-out',fill:'forwards'});
   }, {capture:true, passive:true});
 

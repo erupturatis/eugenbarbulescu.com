@@ -61,7 +61,7 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 .bar a.tracking {text-shadow:0 0 14px #b0c5ff99}
 .bar a.tracking svg {filter:drop-shadow(0 0 5px #9db4ff99)}
 /* Only page links have a light. Social icons brighten in place. */
-.bar :is(.brand,.destinations a)::before {
+.bar :is(.brand,.destinations a > span)::before {
   content:"";position:absolute;top:calc(50% - 2px);left:-1px;width:4px;height:4px;
   pointer-events:none;border-radius:50%;background:white;
   box-shadow:0 0 5px 1px #e6ecff,0 0 14px 4px #739bff99;
@@ -78,7 +78,11 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   html.menu-open {overflow:hidden}
   .bar {padding:0 var(--menu-inset) 0 12px}
   .bar .identity {display:none}
-  .bar .destinations a::before {left:-8px}
+  /* The marker moves with the text, inside the stationary link. */
+  .bar .destinations a > span {position:relative}
+  .bar .destinations a > span::before {left:-18px}
+  .bar .destinations a[data-pressed] {--dot-opacity:1}
+  .bar .destinations:has(a[data-pressed]) a.on:not([data-pressed]) {--dot-opacity:0}
   .bar .site-menu:not([hidden]) {
     display:grid;place-items:center;cursor:pointer;margin-left:auto;z-index:2;
     width:var(--menu-size);height:var(--menu-size);padding:0;border:0;background:transparent;color:var(--ink);
@@ -134,7 +138,7 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
     font-size:clamp(32px,min(10vw,5dvh),42px);
     letter-spacing:-.036em;font-weight:285;color:var(--dim);
   }
-  #site-nav .destinations a:is(.on,.tracking,:focus-visible) {
+  #site-nav .destinations a:is(.on,.tracking,[data-pressed],:focus-visible) {
     color:var(--ink);text-shadow:0 0 25px #aec6ff52;
   }
   #site-nav:has(.destinations a.tracking) .destinations a.on:not(.tracking) {color:var(--dim);text-shadow:none}
