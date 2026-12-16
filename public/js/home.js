@@ -417,24 +417,28 @@
     if (pin) pin.button.focus({preventScroll:true});
     select(null);
   });
-  // The star stays mounted, hovered and focused. Only the content below
-  // it and its hint fade, so the browser never resets the pointer on click.
+  // Keep the star mounted and focused while the content below it fades.
   const north = document.querySelector('.north');
-  const hint = north.querySelector('.north-hint');
   const about = document.querySelector('#pages');
   const views = JSON.parse(document.querySelector('#star-views').textContent);
-  let fades = [];
+  let fade = null;
+  let pulse = null;
   let leaving = false;
+
+  function stopOpening() {
+    app.classList.remove('opening');
+    pulse?.cancel();
+    pulse = null;
+  }
 
   function showPage(page) {
     const view = views[page];
     document.body.dataset.page = page;
-    app.classList.remove('opening');
+    stopOpening();
     app.hidden = page !== 'home';
     about.hidden = page !== 'about';
     north.href = page === 'home' ? views.about.path : views.home.path;
     north.setAttribute('aria-label',view.label);
-    hint.textContent = view.hint;
     for (const link of document.querySelectorAll('.bar [data-nav], .mobile-home')) {
       const current = (link.dataset.nav || 'home') === page;
       link.classList.toggle('on', current);
@@ -464,23 +468,23 @@
   }
 
   function stopFade() {
-    for (const fade of fades) {
+    if (fade) {
       fade.onfinish = null;
       fade.cancel();
+      fade = null;
     }
-    fades = [];
     leaving = false;
   }
   function fadeContent(out) {
-    const els = [app.hidden ? about : app, hint];
-    const start = fades.length ? Number(getComputedStyle(els[0]).opacity) : out ? 1 : 0;
+    const content = app.hidden ? about : app;
+    const start = fade ? Number(getComputedStyle(content).opacity) : out ? 1 : 0;
     stopFade();
     if (calm.matches) return;
     leaving = out;
-    fades = els.map(el => el.animate({opacity:[start,out ? 0 : 1]}, {
+    fade = content.animate({opacity:[start,out ? 0 : 1]}, {
       duration:out ? 100 : 170, easing:out ? 'ease-in' : 'ease-out', fill:'both'
-    }));
-    fades[0].onfinish = out ? swap : stopFade;
+    });
+    fade.onfinish = out ? swap : stopFade;
   }
   function swap() {
     stopFade();
@@ -497,7 +501,7 @@
   });
   addEventListener('pagehide',() => {
     stopFade();
-    app.classList.remove('opening');
+    stopOpening();
   });
   addEventListener('popstate',() => {
     stopFade();
@@ -512,7 +516,11 @@
   document.fonts.ready.then(measure);
   addEventListener('resize',measure);
   addEventListener('scroll',schedule,{passive:true});
-  calm.addEventListener('change',() => { settled = false; schedule(); });
+  calm.addEventListener('change',() => {
+    if (calm.matches) stopOpening();
+    settled = false;
+    schedule();
+  });
   addEventListener('hashchange',restore);
   function revealSky() {
     if (app.hidden || pin || calm.matches || scrollY !== 0) return;
@@ -528,6 +536,14 @@
   if (document.referrer.startsWith(location.origin + '/')) revealSky();
   else if (!app.hidden && !pin && !calm.matches && scrollY===0) {
     app.classList.add('opening');
-    setTimeout(()=>app.classList.remove('opening'),1950);
+    setTimeout(() => {
+      if (!app.classList.contains('opening')) return;
+      app.classList.remove('opening');
+      if (scrollY || pin || document.hidden || north.matches(':hover,:focus,[data-pressed]')) return;
+      // One outward and return motion after the last constellation point appears.
+      pulse = north.querySelector('.north-halo').animate([{scale:1.12,opacity:.88}], {
+        duration:700, iterations:2, direction:'alternate', easing:'ease-in-out'
+      });
+    },1950);
   }
 }

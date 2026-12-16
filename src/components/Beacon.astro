@@ -2,6 +2,7 @@
 const { ray } = Astro.props;
 ---
 <span class="beacon" aria-hidden="true">
+  <span class="north-halo"></span>
   <svg width="68" height="68" viewBox="-32 -32 64 64">
     <defs>
       <linearGradient id={ray}><stop stop-color="#b5caff" stop-opacity="0"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="#b5caff" stop-opacity="0"/></linearGradient>
