@@ -1,23 +1,25 @@
 // The playground shares these controls but has its own navigation.
 {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const menuLabelScale = .80;
   let press = null;
 
   function release(e) {
     if (!press || (e?.pointerId != null && e.pointerId !== press.id)) return;
-    const {control, motion, label} = press;
+    const {control, motion, label, star} = press;
     press = null;
     control.removeAttribute('data-pressed');
     if (!motion) return;
-    if (label) {
-      // A slide can interrupt the press halfway. Return from the visible
-      // scale, while a quick tap still gets the full press.
-      const from = e?.type === 'pointerup' ? .70 : getComputedStyle(label).scale;
+    const tapped = e?.type === 'pointerup';
+    if (label || (star && !tapped)) {
+      // Slide away from any point in the press without jumping to full size.
+      const face = label || star;
+      const from = tapped ? menuLabelScale : getComputedStyle(face).scale;
       motion.cancel();
-      label.animate({scale:[from,1]}, {duration:320,easing:'cubic-bezier(.22,.62,.44,1.34)'});
+      face.animate({scale:[from,1]}, {duration:320,easing:'cubic-bezier(.22,.62,.44,1.34)'});
       return;
     }
-    if (e?.type !== 'pointerup') {
+    if (!tapped) {
       motion.cancel();
       return;
     }
@@ -42,15 +44,17 @@
     if (label) {
       press.label = label;
       const from = getComputedStyle(label).scale;
-      press.motion = label.animate({scale:[from,.70]}, {duration:125,easing:'ease-out',fill:'forwards'});
+      press.motion = label.animate({scale:[from,menuLabelScale]}, {duration:125,easing:'ease-out',fill:'forwards'});
       return;
     }
     const star = control.querySelector('.beacon');
     const point = control.matches('.point') && control.querySelector('i');
+    press.star = star || point;
     const row = control.matches('#work h3 a') && control.closest('article');
-    const face = star || point || row || control.querySelector('.menu-icon') || control;
+    const face = press.star || row || control.querySelector('.menu-icon') || control;
     const scale = star ? .80 : point ? .68 : row ? .98 : control.matches('a') ? .95 : .90;
-    press.motion = face.animate({scale:[1,scale]}, {duration:85,easing:'ease-out',fill:'forwards'});
+    const from = press.star ? getComputedStyle(face).scale : 1;
+    press.motion = face.animate({scale:[from,scale]}, {duration:85,easing:'ease-out',fill:'forwards'});
   }, {capture:true, passive:true});
 
   // Touch pointers stay captured by the original target even after sliding off.
