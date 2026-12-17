@@ -135,6 +135,10 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   .bar .site-menu[aria-expanded=true] + nav.menu-animated .menu-sky {
     transition:clip-path .36s cubic-bezier(.24,.35,.35,1);
   }
+  /* Even a tap during opening must capture a complete sky at page swap. */
+  .bar .site-menu + nav.menu-pending,
+  .bar .site-menu + nav.menu-pending .menu-sky {visibility:visible;transition:none}
+  .bar .site-menu + nav.menu-pending .menu-sky {clip-path:circle(142% at var(--menu-origin))}
   .bar .site-menu:not([hidden])[aria-expanded=false] + nav > div {opacity:0}
   .bar nav.menu-animated > div {transition:opacity .11s ease-in}
   .bar .site-menu[aria-expanded=true] + nav.menu-animated > div {
@@ -247,10 +251,17 @@ body[data-page=about] .north-title::after {
 body[data-page=about] .north .mist {opacity:.5;top:-58px}
 @view-transition {navigation:auto}
 @media (max-width:800px) and (prefers-reduced-motion:no-preference) {
-  /* Capture the entire open menu as one layer. Only the incoming page
-     is underneath when the circle shrinks back to the button. */
+  /* The outgoing sky peels away over the destination. A fast navigation
+     can capture the controls mid-press, so let them finish fading separately. */
   html.menu-open {view-transition-name:menu-cover}
   html.menu-open .bar {view-transition-name:none}
+  .menu-pending .destinations {view-transition-name:menu-links}
+  .menu-pending .menu-contact {view-transition-name:menu-contact}
+  .site-menu {view-transition-name:menu-toggle}
+  ::view-transition-group(menu-toggle) {z-index:12}
+  ::view-transition-old(menu-toggle) {display:none}
+  ::view-transition-new(menu-toggle) {animation:none}
+  ::view-transition-group(menu-links),::view-transition-group(menu-contact) {z-index:11;animation-duration:.1s}
   ::view-transition-group(menu-cover) {z-index:10;animation:none}
   ::view-transition-new(root):only-child {animation:none}
   ::view-transition-old(menu-cover) {animation:close-menu var(--menu-close) both}

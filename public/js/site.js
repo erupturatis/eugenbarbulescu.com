@@ -33,17 +33,26 @@ for (const link of header.querySelectorAll('a')) {
   link.addEventListener('blur', () => { if (link.classList.contains('tracking')) highlight(); });
 }
 
-function setMenu(open) {
+// A tap dismisses the labels immediately. Keep the sky over the outgoing
+// document until the browser has a new page to reveal underneath it.
+let retryMenu;
+function setMenu(open, pending = false) {
+  clearTimeout(retryMenu);
+  const covered = open || pending;
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-  document.documentElement.classList.toggle('menu-open', open);
+  document.documentElement.classList.toggle('menu-open', covered);
+  nav.classList.toggle('menu-pending', pending);
   nav.inert = mobile.matches && !open;
+  // Some cancelled loads send no error. Restore the choices over the
+  // covered page so a stalled request never strands someone on an empty sky.
+  if (pending) retryMenu = setTimeout(() => setMenu(true),4000);
   if (open) {
     nav.classList.add('menu-animated');
     nav.scrollTop = 0;
     for (const link of destinations.querySelectorAll('a')) warm(link);
   }
-  background.forEach(element => { element.inert = open; });
+  background.forEach(element => { element.inert = covered; });
   highlight();
 }
 menu.addEventListener('click', () => setMenu(!isOpen()));
@@ -60,12 +69,19 @@ document.addEventListener('keydown', e => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); menu.focus(); }
   }
 });
+function inPlace(link) {
+  return link.matches('[data-nav="home"],[data-nav="about"]') && !!document.querySelector('#star-pages');
+}
 nav.addEventListener('click', e => {
   const link = e.target.closest('a');
-  if (!isOpen() || !link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  // Start closing on the tap, independently of how long the next page takes.
-  setMenu(false);
+  if (!isOpen() || !link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const pending = link.hasAttribute('data-nav') && link.pathname !== location.pathname && !inPlace(link);
+  setMenu(false, pending);
   menu.focus({preventScroll:true});
+});
+// A cancelled navigation should leave the menu usable for another choice.
+window.navigation?.addEventListener('navigateerror', () => {
+  if (nav.classList.contains('menu-pending')) setMenu(true);
 });
 mobile.addEventListener('change', () => {
   const focus = document.activeElement;
@@ -159,8 +175,7 @@ const warmed = new Set();
 function warm(a) {
   if (!a || a.matches('.north') || a.origin !== location.origin ||
       a.pathname === location.pathname || warmed.has(a.pathname)) return;
-  if (a.matches('[data-nav="home"],[data-nav="about"]') &&
-      document.querySelector('#star-pages')) return;
+  if (inPlace(a)) return;
   warmed.add(a.pathname);
   const link = document.createElement('link');
   link.rel = 'prefetch';

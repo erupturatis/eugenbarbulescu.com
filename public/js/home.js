@@ -447,7 +447,8 @@
     e.preventDefault();
     // The star toggles, but repeated clicks on a named page keep that destination.
     if (leaving && link !== north) return;
-    if (calm.matches) swap();
+    // On phones, put the new content under the menu before its first closing frame.
+    if (calm.matches || (link !== north && matchMedia('(max-width: 800px)').matches)) swap();
     else fadeContent(!leaving);
   });
   addEventListener('pagehide',() => {
