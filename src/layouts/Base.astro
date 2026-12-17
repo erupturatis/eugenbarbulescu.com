@@ -8,6 +8,7 @@ import '../styles/site.css';
 import '../styles/additions.css';
 import Footer from '../components/Footer.astro';
 import Profiles from '../components/Profiles.astro';
+import { scriptJSON } from '../lib/seo.js';
 import { SITE } from '../data/site.js';
 
 const { title, description = SITE.description, page, skyOpacity = 1, noindex = false, jsonld = null, ogType = 'website', image = '/og.png', imageAlt = SITE.fullName, homeData = null } = Astro.props;
@@ -28,7 +29,7 @@ const cur = k => (navOn === k ? 'page' : undefined);
 {canonical && <link rel="canonical" href={canonical}>}
 {(noindex || !canonical) && <meta name="robots" content="noindex">}
 <meta property="og:type" content={ogType}>
-<meta property="og:site_name" content={SITE.name}>
+<meta property="og:site_name" content={SITE.fullName}>
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
 {canonical && <meta property="og:url" content={canonical}>}
@@ -46,7 +47,7 @@ const cur = k => (navOn === k ? 'page' : undefined);
 {canonical && <link rel="sitemap" href="/sitemap-index.xml">}
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-{canonical && jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+{canonical && jsonld && <script type="application/ld+json" set:html={scriptJSON(jsonld)} />}
 <!-- Load these together and finish the sky before a navigation snapshot. -->
 {homeData && <script is:inline defer blocking="render" src={`/js/home.js?v=${v('home.js')}`}></script>}
 {page !== 'lab' && <script is:inline defer blocking="render" src={`/js/site.js?v=${v('site.js')}`}></script>}
@@ -69,7 +70,7 @@ const cur = k => (navOn === k ? 'page' : undefined);
 <slot />
 {page !== 'lab' && <Footer />}
 
-{homeData && <script type="application/json" id="sky-data" set:html={JSON.stringify(homeData)} />}
+{homeData && <script type="application/json" id="sky-data" set:html={scriptJSON(homeData)} />}
 {canonical && <script is:inline defer src={`/js/count.js?v=${v('count.js')}`}></script>}
 </body>
 </html>

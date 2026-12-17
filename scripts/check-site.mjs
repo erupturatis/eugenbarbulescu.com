@@ -1,7 +1,9 @@
-// Verify the actual production files before Wrangler can upload them.
+// Check the actual production files before Wrangler uploads them.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { parseEnv } from 'node:util';
+import { SITE } from '../src/data/site.js';
+import { documents, fingerprint, redirect } from './search-build.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const origin = parseEnv(read('.env.production')).SITE_URL;
@@ -9,35 +11,137 @@ assert(origin && new URL(origin).origin === origin && origin.startsWith('https:/
 assert(read('wrangler.jsonc').includes(`"pattern": "${new URL(origin).host}"`), 'Check the Worker domain');
 const robots = read('dist/robots.txt');
 assert(!robots.includes('Disallow: /') && robots.includes(`Sitemap: ${origin}/sitemap-index.xml`));
-const urls = file => Array.from(read(file).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
-const pages = urls('dist/sitemap-index.xml').flatMap(url => {
-  assert.equal(new URL(url).origin, origin);
-  return urls('dist' + new URL(url).pathname);
-});
-for (const path of ['/', '/work/', '/about/', '/work/linear-algebra/']) {
-  assert(pages.includes(origin + path), 'Missing sitemap entry ' + path);
+const docs = new Map(documents('dist'));
+const state = JSON.parse(read('dist/sitemap-state.json'));
+const pages = new Set();
+const titles = new Set();
+const descriptions = new Set();
+
+function localPath(url) {
+  const { pathname, origin: host } = new URL(url);
+  assert.equal(host, origin, 'Unexpected origin: ' + url);
+  assert(!/confidential/i.test(decodeURIComponent(pathname)), 'Invalid path');
+  return pathname;
 }
-assert(!pages.includes(origin + '/blog/'), 'The writing index redirects to Work');
-const projects = JSON.parse(read('src/data/work.json'));
-for (const { article } of projects) {
-  if (!article) continue;
-  const path = '/blog/' + article + '/';
-  const page = read('dist' + path + 'index.html');
-  assert(read('dist/work/index.html').includes('href="' + path + '"'), 'Missing article link ' + path);
-  assert.equal(pages.includes(origin + path), !page.includes('name="robots" content="noindex"'));
-}
-for (const url of pages) {
-  const { pathname } = new URL(url);
-  assert.equal(new URL(url).origin, origin);
-  const html = read('dist' + pathname + 'index.html');
-  assert(html.includes(`rel="canonical" href="${url}"`), 'Wrong canonical on ' + url);
-  assert(!html.includes('noindex') && /<title>.+<\/title>/.test(html), 'Check indexing on ' + url);
-  assert(/name="description" content="[^"]+"/.test(html), 'Missing description on ' + url);
-  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
-  assert(image && new URL(image).origin === origin && existsSync('dist' + new URL(image).pathname), 'Missing social image on ' + url);
-  for (const [,path] of html.matchAll(/(?:href|src)="(\/[^/"][^"]*)"/g)) {
-    const file = 'dist' + new URL(path, origin).pathname;
-    assert(existsSync(file.endsWith('/') ? file + 'index.html' : file), 'Broken link ' + path + ' on ' + url);
+
+for (const [, sitemap] of read('dist/sitemap-index.xml').matchAll(/<loc>(.*?)<\/loc>/g)) {
+  const xml = read('dist' + localPath(sitemap));
+  for (const [, block] of xml.matchAll(/<url>(.*?)<\/url>/gs)) {
+    const url = block.match(/<loc>(.*?)<\/loc>/)?.[1];
+    const path = localPath(url);
+    assert.equal(url, origin + path);
+    assert(!pages.has(path) && docs.has(path), 'Duplicate or missing page ' + path);
+    pages.add(path);
+    const date = block.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
+    assert(Date.parse(date) <= Date.now() && date === state[path]?.date, 'Invalid lastmod ' + path);
   }
 }
-console.log(`Verified ${pages.length} production URLs on ${origin}`);
+assert.deepEqual(pages, new Set(Object.keys(state)), 'Sitemap and public page list disagree');
+for (const path of ['/', '/work/', '/about/', '/work/linear-algebra/']) {
+  assert(pages.has(path), 'Missing sitemap entry ' + path);
+}
+
+const rules = new Map();
+for (const line of read('dist/_redirects').trim().split('\n')) {
+  const [from, target, status] = line.split(' ');
+  assert(!rules.has(from), 'Duplicate redirect ' + from);
+  rules.set(from, { target, status: Number(status) });
+}
+function destination(href, base) {
+  const url = new URL(href, origin + base);
+  if (url.origin !== origin) return;
+  const path = localPath(url);
+  const target = docs.get(path);
+  assert(!rules.has(path), 'Redirect chain or indirect link: ' + base + ' → ' + href);
+  assert(target || existsSync('dist' + path), 'Broken link: ' + base + ' → ' + href);
+  if (url.hash && target) {
+    const id = decodeURIComponent(url.hash.slice(1));
+    const star = path === '/' && id.startsWith('star-') && target.getElementById('point-' + id.slice(5));
+    assert(star || target.getElementById(id), 'Missing fragment ' + href);
+  }
+}
+for (const [from, rule] of rules) {
+  const source = docs.get(from.endsWith('/') ? from : from + '/');
+  assert(source && !pages.has(from), 'Invalid redirect source ' + from);
+  assert.deepEqual(rule, redirect(source), 'Incorrect Cloudflare redirect ' + from);
+  destination(rule.target, from);
+  assert(pages.has(new URL(rule.target, origin).pathname), 'Redirect must end at an indexable page ' + from);
+}
+assert.deepEqual(rules.get('/lab/'), { target: '/work/linear-algebra/', status: 301 });
+assert.deepEqual(rules.get('/blog/'), { target: '/work/', status: 302 });
+
+const drafts = new Set();
+for (const { key, article, story } of JSON.parse(read('src/data/work.json'))) {
+  if (story) assert(pages.has('/work/' + key + '/'), 'Missing project ' + key);
+  if (!article) continue;
+  const path = '/blog/' + article + '/';
+  assert(docs.get('/work/').querySelector(`a[href="${path}"]`), 'Missing article link ' + path);
+  if (docs.get(path)?.querySelector('.bl-meta')?.textContent === 'Article in progress') drafts.add(path);
+}
+for (const [path, doc] of docs) {
+  if (redirect(doc)) {
+    assert(rules.has(path) && rules.has(path.slice(0, -1)), 'Missing redirect ' + path);
+    continue;
+  }
+  const excluded = !!doc.querySelector('meta[name=robots][content*="noindex" i]');
+  assert.equal(excluded, drafts.has(path), 'Wrong indexing policy ' + path);
+  assert.equal(pages.has(path), !excluded, 'Wrong sitemap inclusion ' + path);
+  if (excluded) continue;
+  const url = origin + path;
+  function one(selector, attr) {
+    const matches = doc.querySelectorAll(selector);
+    assert.equal(matches.length, 1, 'Expected one ' + selector + ' on ' + path);
+    const value = (attr ? matches[0].getAttribute(attr) : matches[0].textContent)?.trim();
+    assert(value, 'Empty ' + selector + ' on ' + path);
+    return value;
+  }
+  for (const [key, seen] of [['title', titles], ['description', descriptions]]) {
+    const value = key === 'title' ? one('title') : one('meta[name=description]', 'content');
+    assert(!seen.has(value), 'Duplicate ' + key + ' on ' + path);
+    seen.add(value);
+    assert.equal(one(`meta[property="og:${key}"]`, 'content'), value);
+  }
+  assert.equal(one('link[rel=canonical]', 'href'), url);
+  assert.equal(one('meta[property="og:url"]', 'content'), url);
+  assert.equal(one('meta[property="og:site_name"]', 'content'), SITE.fullName);
+  assert(existsSync('dist' + localPath(one('meta[property="og:image"]', 'content'))), 'Missing social image ' + path);
+  assert(!/lorem\s+ipsum|TODO:\s|\[insert (?:text|copy) here\]/i.test(doc.body.textContent), 'Placeholder text ' + path);
+  for (const el of doc.querySelectorAll('[href],[src]')) {
+    destination(el.getAttribute('href') ?? el.getAttribute('src'), path);
+  }
+
+  const raw = one('script[type="application/ld+json"]');
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (error) { throw new Error('Invalid JSON-LD on ' + path, {cause: error}); }
+  assert.equal(data['@context'], 'https://schema.org');
+  const graph = data['@graph'] ?? [data];
+  const entity = graph.find(node => node.url === url);
+  const type = { '/': 'WebSite', '/about/': 'ProfilePage', '/work/': 'CollectionPage',
+    '/work/linear-algebra/': 'WebApplication' }[path] ?? (path.startsWith('/blog/') ? 'BlogPosting' : 'WebPage');
+  assert.equal(entity?.['@type'], type, 'Missing ' + type + ' on ' + path);
+  const author = path === '/' ? graph.find(node => node['@type'] === 'Person') :
+    path === '/about/' ? entity.mainEntity : entity.author;
+  assert.equal(author?.['@id'], origin + '/#person', 'Invalid author on ' + path);
+  assert.equal(author.name, SITE.fullName);
+  if (path === '/') assert.equal(entity.name, SITE.fullName);
+  if (path === '/work/') {
+    assert.equal(entity.mainEntity['@type'], 'ItemList');
+    entity.mainEntity.itemListElement.forEach((entry, i) => {
+      assert.equal(entry.position, i + 1);
+      if (entry.url) destination(entry.url, path);
+    });
+  }
+  if (path === '/work/hyper/') assert.equal(entity.mainEntity?.['@type'], 'ScholarlyArticle', 'Missing research metadata on ' + path);
+  if (path.startsWith('/work/') && path !== '/work/') {
+    const trail = graph.find(item => item['@type'] === 'BreadcrumbList')?.itemListElement;
+    assert.deepEqual(trail?.map(item => [item.position, item.item]), [[1, origin + '/work/'], [2, url]]);
+  }
+  if (path === '/work/linear-algebra/') {
+    const guide = doc.getElementById('matrix-guide')?.parentElement;
+    assert(guide && !guide.closest('astro-island,template,noscript,[hidden]'), 'Playground guide must survive hydration');
+    assert(guide.querySelector('a[href="/blog/linear-algebra-playground/"]'), 'Missing playground article link');
+  }
+  assert.equal(state[path].hash, fingerprint(doc), 'Outdated sitemap ' + path);
+}
+console.log(`Verified ${pages.size} production URLs, ${rules.size} HTTP redirects and ${drafts.size} unpublished article(s) on ${origin}`);

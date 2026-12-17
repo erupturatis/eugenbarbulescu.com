@@ -4,6 +4,7 @@ import NorthStar from './NorthStar.astro';
 import Constellation from './Constellation.astro';
 import AboutContent from './AboutContent.astro';
 import sky from '../data/sky.json';
+import { author, scriptJSON } from '../lib/seo.js';
 import { SITE } from '../data/site.js';
 
 const { page } = Astro.props;
@@ -12,15 +13,15 @@ const homeJson = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', '@id': site + '#website', url: site, name: SITE.fullName, publisher: { '@id': site + '#person' } },
-    { '@type': 'Person', '@id': site + '#person', name: SITE.fullName, alternateName: SITE.name, jobTitle: SITE.role,
-      url: site, image: new URL('/images/eugen.webp', site).href, sameAs: Object.values(SITE.profiles) },
+    { ...author(site), alternateName: SITE.name, jobTitle: SITE.role,
+      image: new URL('/images/eugen.webp', site).href, sameAs: Object.values(SITE.profiles) },
   ],
 };
 const aboutJson = {
-  '@context': 'https://schema.org', '@type': 'ProfilePage', url: new URL('/about/', site).href,
-  mainEntity: { '@type': 'Person', '@id': site + '#person', name: SITE.fullName, alternateName: SITE.name, jobTitle: SITE.role,
+  '@context': 'https://schema.org', '@type': 'ProfilePage', isPartOf: { '@id': site + '#website' }, url: new URL('/about/', site).href,
+  mainEntity: { ...author(site), alternateName: SITE.name, jobTitle: SITE.role,
     description: 'Founding engineer at a stealth startup, doing research on pruning neural networks.',
-    image: new URL('/images/eugen.webp', site).href, url: site, email: 'mailto:' + SITE.email, sameAs: Object.values(SITE.profiles) },
+    image: new URL('/images/eugen.webp', site).href, email: 'mailto:' + SITE.email, sameAs: Object.values(SITE.profiles) },
 };
 const views = {
   home: {
@@ -41,5 +42,5 @@ const views = {
     <div id="app" hidden={page !== 'home'}><Constellation /></div>
     <div id="pages" hidden={page !== 'about'}><AboutContent /></div>
   </main>
-  <script type="application/json" id="star-views" set:html={JSON.stringify(views)} />
+  <script type="application/json" id="star-views" set:html={scriptJSON(views)} />
 </Base>

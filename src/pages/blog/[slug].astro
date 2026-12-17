@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { POSTS, postParts } from '../../lib/blog.js';
 import { PROJECTS } from '../../lib/work.js';
+import { author, workTrail } from '../../lib/seo.js';
 import { SITE } from '../../data/site.js';
 
 export function getStaticPaths() {
@@ -18,9 +19,15 @@ const post = POSTS.some(entry => entry.slug === slug) ? postParts(slug) : null;
 const p = post?.p;
 const site = (Astro.site ?? Astro.url.origin).toString();
 const jsonld = p && {
-  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.ex,
-  datePublished: p.iso, url: new URL(`/blog/${p.slug}/`, site).href, keywords: p.tags.join(', '),
-  author: { '@type': 'Person', '@id': site + '#person', name: SITE.fullName, url: site }
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting', headline: p.title, description: p.ex, datePublished: p.iso,
+      url: Astro.url.href, keywords: p.tags.join(', '), author: author(site),
+      isPartOf: { '@id': site + '#website' }, image: new URL('/og.png', site).href,
+    },
+    ...(project ? [workTrail(site, p.title, Astro.url.href)] : []),
+  ],
 };
 ---
 <Base title={`${p?.title ?? project.title} · ${SITE.fullName}`} page="post" skyOpacity={.75}

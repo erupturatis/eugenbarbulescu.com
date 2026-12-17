@@ -55,6 +55,14 @@ Use the keys in `src/data/sky.json` in a post's `connected` list. A link such as
 `/#star-hyper` opens that story directly. Legacy `/story/<key>/` URLs redirect
 to the corresponding article when available or to the selected star.
 
+## Search checks
+
+Run `npm run build && npm run check:site` before publishing. The same check runs before every deployment. It compares the sitemap with the build, verifies the structured data, titles, descriptions, internal links and canonical URLs, and rejects placeholder copy on indexable pages. The intentional unpublished article page stays out of search.
+
+- Astro renders redirect pages for static previews. `scripts/search-build.mjs` also emits Cloudflare `_redirects` for both URL spellings. Permanent moves use 301. The temporary blog index uses 302. Point each redirect directly at its final destination.
+- The playground explanation and article link live below the plots, outside the React island. Keep them there so that hydration preserves the links.
+- A build compares each public page’s text, links, metadata and playground bundle with the previous build. Unchanged pages retain their sitemap timestamps. Local builds use the previous `dist/sitemap-state.json`. GitHub Actions and `npm run deploy` read the deployed copy, which contains only public paths, hashes and UTC timestamps. The first release establishes the baseline.
+
 ## Deploy on Cloudflare
 
 The website and the playground are separate repositories. Cloudflare serves `dist/` as static assets. Only the counter endpoint needs a Worker script. The site does not need an Astro server adapter or a separate Cloudflare Git build. Keep the public production origin in `.env.production` and credentials in the dashboard or local Wrangler login. The development server keeps its noindex default. Run `SITE_URL='' npm run build` for a non-indexable preview. The production checker rejects such previews.

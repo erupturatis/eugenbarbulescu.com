@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import { searchBuild } from './scripts/search-build.mjs';
 
 // The website consumes the package entry. Only development needs the source path for watching.
 const playground = fileURLToPath(new URL('../linear-algebra-playground/src/', import.meta.url));
@@ -22,6 +23,7 @@ function includePage(url) {
   }
   return true;
 }
+const search = SITE && searchBuild(SITE);
 export default defineConfig({
   site: SITE,
   vite: {
@@ -39,5 +41,5 @@ export default defineConfig({
   trailingSlash: 'always',
   redirects: { '/lab/': '/work/linear-algebra/' },
   build: { format: 'directory' },
-  integrations: SITE ? [react(), sitemap({ filter: includePage })] : [react()],
+  integrations: search ? [react(), search.integration, sitemap({ filter: includePage, serialize: search.serialize })] : [react()],
 });

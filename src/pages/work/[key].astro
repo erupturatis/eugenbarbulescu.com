@@ -1,13 +1,33 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { PROJECTS } from '../../lib/work.js';
+import { author, workTrail } from '../../lib/seo.js';
 import { SITE } from '../../data/site.js';
 export function getStaticPaths() {
   return PROJECTS.filter(p => p.story).map(p => ({ params: { key: p.key }, props: { p } }));
 }
 const { p } = Astro.props;
+const site = Astro.site ?? Astro.url;
+const url = Astro.url.href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage', url, name: p.title, description: p.oneLiner, author: author(site),
+      isPartOf: { '@id': new URL('/#website', site).href },
+      ...(p.key === 'hyper' && {
+        mainEntity: {
+          '@type': 'ScholarlyArticle', name: p.title, headline: 'Hyperflux: Pruning Reveals Importance',
+          url: 'https://arxiv.org/abs/2504.05349', identifier: 'arXiv:2504.05349',
+          author: [author(site), { '@type': 'Person', name: 'Antonio Alexoaie' }, { '@type': 'Person', name: 'Lucian Busoniu' }],
+        },
+      }),
+    },
+    workTrail(site, p.title, url),
+  ],
+};
 ---
-<Base title={`${p.title} · ${SITE.fullName}`} page="work" skyOpacity={.55} description={p.oneLiner}>
+<Base jsonld={jsonld} title={`${p.title} · ${SITE.fullName}`} page="work" skyOpacity={.55} description={p.oneLiner}>
   <main id="pages">
     <article class="page wrap hlc reading">
       <a href="/work/">← All work</a>

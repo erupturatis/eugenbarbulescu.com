@@ -1,28 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro';
 import MatrixPlayground from 'linear-algebra-playground';
+import { author, workTrail } from '../../lib/seo.js';
 import { SITE } from '../../data/site.js';
 
 const title = 'Interactive Linear Algebra Playground';
 const description = 'Visualize matrix-vector multiplication in 2D and 3D. Drag rows and columns to explore dot products, basis vectors and the four fundamental subspaces.';
+const site = Astro.site ?? Astro.url;
 const jsonld = {
-  '@context': 'https://schema.org', '@type': 'WebApplication', name: title, description,
-  url: Astro.url.href, applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
-  author: { '@type': 'Person', name: SITE.fullName, url: Astro.site?.href },
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication', name: title, description, url: Astro.url.href,
+      applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
+      author: author(site), isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0 },
+      image: new URL('/linear-algebra.png', site).href,
+      isPartOf: { '@id': new URL('/#website', site).href },
+    },
+    workTrail(site, title, Astro.url.href),
+  ],
 };
 ---
 <Base page="lab" title={`${title} · ${SITE.fullName}`} description={description} jsonld={jsonld}
   image="/linear-algebra.png" imageAlt="Linear Algebra Playground. A square grid transformed into a slanted grid.">
-  <main id="pages">
+  <div id="pages">
     <h1 class="sr-only">{title}</h1>
-    <MatrixPlayground client:only="react" backHref="/work/">
-      <section slot="fallback" class="page wrap reading">
-        <h2>Explore the geometry of a matrix</h2>
-        <p>Each row of A gives one coordinate of Ax through a dot product with x. The entries of x also tell you how much of each column of A to add together to reach that same point.</p>
-        <p>Drag a vector to compare both views. Try the identical columns example to see a nonzero vector land at the origin.</p>
-        <noscript>Enable JavaScript to use the interactive plots.</noscript>
-        <p><a href="/blog/linear-algebra-playground/">Article</a> · <a href="/work/">All work</a></p>
-      </section>
-    </MatrixPlayground>
-  </main>
+    <MatrixPlayground client:only="react" backHref="/work/" />
+    <!-- The plots own the first viewport. This section survives hydration and works without JS. -->
+    <section class="page wrap reading" aria-labelledby="matrix-guide">
+      <h2 id="matrix-guide">Explore the geometry of a matrix</h2>
+      <p>Each row of A gives one coordinate of Ax through a dot product with x. The entries of x also tell you how much of each column of A to add together to reach that same point.</p>
+      <p>Drag a vector to compare both views. Try the identical columns example to see a nonzero vector land at the origin.</p>
+      <noscript>Enable JavaScript to use the interactive plots.</noscript>
+      <p><a href="/blog/linear-algebra-playground/">Article</a> · <a href="/work/">All work</a></p>
+    </section>
+  </div>
 </Base>
+
+<style>
+  /* Reserve the viewport while React starts, but leave the guide available if it fails. */
+  @media (scripting: enabled) {
+    #pages:has(:global(astro-island[ssr])) section { margin-top: 100dvh; }
+  }
+  :global(html:fullscreen) section,
+  #pages:has(:global([data-fullscreen="true"])) section { display: none; }
+</style>

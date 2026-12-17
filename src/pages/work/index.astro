@@ -2,14 +2,27 @@
 import Base from '../../layouts/Base.astro';
 import { PROJECTS } from '../../lib/work.js';
 import { POSTS } from '../../lib/blog.js';
+import { author } from '../../lib/seo.js';
 import { SITE } from '../../data/site.js';
 
 const sections = [
   { title: 'Experience', entries: PROJECTS.filter(p => p.when) },
   { title: 'Projects & research', entries: PROJECTS.filter(p => !p.when) },
 ];
+const site = Astro.site ?? Astro.url;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Work',
+  url: Astro.url.href, author: author(site), isPartOf: { '@id': new URL('/#website', site).href },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: sections.flatMap(section => section.entries).map((project, index) => ({
+      '@type': 'ListItem', position: index + 1, name: project.title,
+      url: project.href || project.story ? new URL(project.href ?? `/work/${project.key}/`, site).href : undefined,
+    })),
+  },
+};
 ---
-<Base title={`Work · ${SITE.fullName}`} page="work" skyOpacity={.55}
+<Base jsonld={jsonld} title={`Work · ${SITE.fullName}`} page="work" skyOpacity={.55}
   description="My work as a founding engineer, my time at Microsoft, research, startups and an interactive playground.">
   <main id="pages">
     <div class="page wrap" id="work">
