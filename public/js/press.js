@@ -11,10 +11,17 @@
     control.removeAttribute('data-pressed');
     if (!motion) return;
     const tapped = e?.type === 'pointerup';
-    if (label || (star && !tapped)) {
+    if (label && tapped) {
+      // Allow for a late first frame during navigation. Reset after the
+      // 110ms label fade, while the 280ms backdrop is still closing.
+      motion.finish();
+      setTimeout(() => motion.cancel(),200);
+      return;
+    }
+    if (!tapped && (label || star)) {
       // Slide away from any point in the press without jumping to full size.
       const face = label || star;
-      const from = tapped ? menuLabelScale : getComputedStyle(face).scale;
+      const from = getComputedStyle(face).scale;
       motion.cancel();
       face.animate({scale:[from,1]}, {duration:320,easing:'cubic-bezier(.22,.62,.44,1.34)'});
       return;

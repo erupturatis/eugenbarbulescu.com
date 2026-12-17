@@ -5,38 +5,38 @@ import '../styles/constellation.css';
 // Positions are independent of text size. Each pair is [horizontal %, vertical px]
 // from the first chapter. The last number controls the depth of a moving star.
 const positions = [
-  ['stealth', 53,   0, 25,    0,  0],
+  ['stealth', 53,   0, 43,    0,  0],
   ['talk',    74,-104, 83,   78, 35],
   ['house',   41, -54, 88, -110, 48],
   ['playground', 27, -2, 10, -56, 55],
   ['ask',     17, 103, 11,  129, 43],
-  ['grad',    49, 102, 39,  181,  0],
+  ['grad',    49, 102, 61,  181,  0],
   ['brait',   86,  65, 89,  177, 64],
-  ['eeml',    69, 160, 58,  261, 32],
+  ['eeml',    69, 160, 65,  261, 32],
   ['law',     80, 267, 89,  300, 58],
   ['seerc',   12, 243, 14,  279, 35],
-  ['msft',    40, 267, 22,  361,  0],
+  ['msft',    40, 267, 42,  361,  0],
   ['papers',  62, 322, 70,  442, 52],
-  ['icpc24',  23, 388, 36,  465, 59],
-  ['hyper',   48, 434, 29,  552,  0],
+  ['icpc24',  23, 388, 19,  465, 59],
+  ['hyper',   48, 434, 36,  552,  0],
   ['books',   14, 492, 11,  621, 53],
   ['power',   84, 438, 83,  667, 39],
-  ['analog',  59, 576, 42,  745,  0],
+  ['analog',  59, 576, 57,  745,  0],
   ['demo',    88, 646, 87,  819, 46],
   ['flus',    32, 596, 22,  849, 57],
-  ['fb',      19, 707, 55,  839, 38],
-  ['navi',    53, 755, 34,  930,  0],
+  ['fb',      19, 707, 45,  839, 38],
+  ['navi',    53, 755, 64,  930,  0],
   ['viral',   74, 778, 74, 1035, 65],
   ['rebuild', 12, 853,  9, 1000, 42],
   ['hack',    87, 873, 46, 1010, 50],
-  ['col',     41, 907, 20, 1114,  0],
+  ['col',     41, 907, 45, 1114,  0],
   ['icpc23',  24, 961, 42, 1205, 47],
   ['olp',     68, 984, 66, 1229, 58],
   ['olm',     81,1062, 88, 1196, 40],
-  ['fl50',    32,1130, 26, 1320,  0],
+  ['fl50',    32,1130, 38, 1320,  0],
   ['aow',     56,1189, 60, 1393, 60],
   ['sim',     77,1265, 86, 1438, 41],
-  ['jam',     24,1303, 38, 1520,  0],
+  ['jam',     24,1303, 55, 1520,  0],
 ];
 ---
   <h1 class="sr-only">Eugen Bărbulescu’s projects and milestones</h1>
@@ -63,7 +63,8 @@ const positions = [
       const main = star.tier === 1;
       return (
         <div class:list={['node', main ? 'chapter' : 'satellite', {insight:star.col === 'b'}]}
-             data-key={key} data-pos={[x,y,mx,my,depth].join(',')}>
+             data-key={key} data-pos={[x,y,mx,my,depth].join(',')}
+             style={main ? `--caption-space:${Math.max(mx,100-mx)}vw` : undefined}>
           <button type="button" class="point" id={`point-${key}`} aria-pressed="false"
             aria-label={[star.lab,star.date].filter(Boolean).join(', ')}
             aria-describedby={star.desc ? `description-${key}` : undefined}>
@@ -77,7 +78,7 @@ const positions = [
             <div class="more">
               {!main && star.date && <small>{star.date}</small>}
               {star.desc && <p id={`description-${key}`}>{star.desc}</p>}
-              {link && <a class="star-link" href={link.href}>{link.label} →</a>}
+              {link && <a class="star-link" href={link.href}>{link.label}&nbsp;→</a>}
             </div>
           </div>
         </div>

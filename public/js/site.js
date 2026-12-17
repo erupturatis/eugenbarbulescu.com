@@ -41,6 +41,7 @@ function setMenu(open) {
   if (open) {
     nav.classList.add('menu-animated');
     nav.scrollTop = 0;
+    for (const link of destinations.querySelectorAll('a')) warm(link);
   }
   background.forEach(element => { element.inert = open; });
   highlight();
@@ -62,8 +63,7 @@ document.addEventListener('keydown', e => {
 nav.addEventListener('click', e => {
   const link = e.target.closest('a');
   if (!isOpen() || !link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  // Keep the outgoing document covered until the destination can paint.
-  if (link.closest('.destinations') && link.pathname !== location.pathname) return;
+  // Start closing on the tap, independently of how long the next page takes.
   setMenu(false);
   menu.focus({preventScroll:true});
 });
@@ -79,8 +79,6 @@ function resetMenu() {
   setMenu(false);
 }
 resetMenu();
-// A tap during the reveal should capture a complete cover, not half a page.
-addEventListener('pageswap', () => nav.classList.remove('menu-animated'));
 
 /* ---- sky behind the inner pages: seeded, so it is the same on every visit ---- */
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -158,11 +156,10 @@ document.addEventListener('click', e => {
 
 /* fetch the next page while the pointer is on its way, so the arrive half follows straight on */
 const warmed = new Set();
-function warm(e) {
-  const a = e.target.closest?.('a[href]');
+function warm(a) {
   if (!a || a.matches('.north') || a.origin !== location.origin ||
       a.pathname === location.pathname || warmed.has(a.pathname)) return;
-  if (!mobile.matches && a.matches('[data-nav="home"],[data-nav="about"]') &&
+  if (a.matches('[data-nav="home"],[data-nav="about"]') &&
       document.querySelector('#star-pages')) return;
   warmed.add(a.pathname);
   const link = document.createElement('link');
@@ -170,6 +167,8 @@ function warm(e) {
   link.href = a.pathname;
   document.head.appendChild(link);
 }
-['pointerover', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, warm, {passive: true}));
+for (const type of ['pointerover','touchstart','focusin']) {
+  document.addEventListener(type, e => warm(e.target.closest?.('a[href]')), {passive:true});
+}
 
 }

@@ -23,7 +23,7 @@
       main:el.classList.contains('chapter'),
       button:el.querySelector('button'), caption:el.querySelector('.caption'),
       title:el.querySelector('label'), more:el.querySelector('.more'),
-      link:el.querySelector('a'), neighbors:[], gap:0, shiftX:0, shiftY:0
+      link:el.querySelector('a'), neighbors:[]
     };
   });
   const byKey = new Map(stars.map(s => [s.key,s]));
@@ -33,7 +33,7 @@
     byKey.get(b).neighbors.push(byKey.get(a));
   }
   let width, leftEdge, top, height, pin = null, hover = null, focus = null;
-  let frame = 0, pending, branch = null, pointer = null, reveal = false;
+  let frame = 0, pending, branch = null, pointer = null;
   const fading = new Set();
   let settled = false;
   function schedule() {
@@ -60,6 +60,7 @@
       s.depth = depth * (narrow.matches ? .84 : 1.45);
     }
     height = chapters.at(-1).base + 150;
+    map.style.height = height+'px';
     for (const s of stars) s.el.style.setProperty('--delay',clamp(.36+s.base/1050,.1,1.3)+'s');
     schedule();
   }
@@ -193,41 +194,6 @@
     return dot.x > box.x-23 && dot.x < box.x+box.w+23 &&
            dot.y > box.y-23 && dot.y < box.y+box.h+23;
   }
-  // With a long description on a small screen, a secondary star can still
-  // graze the text. Leave its complete 44px target clear of the words.
-  function openSlot(box,s) {
-    const spaces = [
-      [box.x-29,s.y], [box.x+box.w+29,s.y],
-      [s.x,box.y-29], [s.x,box.y+box.h+29]
-    ];
-    for (const y of [box.y-29,box.y+box.h+29]) {
-      for (let x=32;x<=width-24;x+=48) spaces.push([x,y]);
-    }
-    // Prefer the previous opening so a moving caption can't send a
-    // neighbor across the whole text block as it passes the midpoint.
-    const fromX = s.x+s.shiftX, fromY = s.y+s.shiftY;
-    const distance = ([x,y]) => Math.hypot(x-fromX,y-fromY);
-    return spaces.filter(([x,y]) => x>=24 && x<=width-24 && y>=-122 &&
-      !stars.some(o => o!==s && Math.abs(o.x-x)<48 && Math.abs(o.y-y)<48))
-      .sort((a,b)=>distance(a)-distance(b))[0];
-  }
-  // Ease only the correction for text collisions, never the scroll drift.
-  function makeRoom(s,box) {
-    const slot = box && touches(box,s) && openSlot(box,s);
-    const dx = slot ? slot[0]-s.x : 0, dy = slot ? slot[1]-s.y : 0;
-    const distance = Math.hypot(dx-s.shiftX,dy-s.shiftY);
-    if (!calm.matches && reveal !== 'instant' && distance>.5) {
-      const step = Math.min(.25,6/distance);
-      s.shiftX += (dx-s.shiftX)*step;
-      s.shiftY += (dy-s.shiftY)*step;
-      schedule();
-    } else {
-      s.shiftX = dx;
-      s.shiftY = dy;
-    }
-    s.x += s.shiftX;
-    s.y += s.shiftY;
-  }
   function placement(s,w,h,full) {
     // Keep an open description on the same side as its star drifts.
     if (full && settled) return s.placement;
@@ -239,12 +205,13 @@
       const x = right ? s.x-23-w : s.x+23;
       if (x>=10 && x+w<=width-10) {
         candidates.push({x,y:s.y-11,right});
-        // A project title should stay put as the rest of the text appears.
         if (full && s.main) break;
       }
     }
     const x = clamp(side ? s.x-w : s.x,12,width-w-12);
-    if (!full || !s.main || !candidates.length) {
+    const screen = scrollY-top;
+    const fits = y => y >= screen+68 && y+h <= screen+innerHeight-16;
+    if (!full || !s.main || !candidates.length || !fits(s.y-11)) {
       candidates.push({x,y:s.y+24,right:side},{x,y:s.y-24-h,right:side});
       const centered = clamp(s.x-w/2,12,width-w-12);
       candidates.push({x:centered,y:s.y+26,right:side},{x:centered,y:s.y-26-h,right:side});
@@ -256,7 +223,9 @@
       const {x,y} = c;
       const overlaps = r => x < r.x+r.w+9 && x+w+9 > r.x && y < r.y+r.h+6 && y+h+6 > r.y;
       const box = {x,y,w,h};
-      let cost = occupied.some(overlaps) || y < -129 ? 100 : 0;
+      let cost = occupied.some(overlaps) || y < -129 || y+h > height+12 ? 100 : 0;
+      // Try above a low star instead of scrolling the page to reveal its text.
+      if (full && !fits(y)) cost += 30;
       for (const other of stars) {
         if (other !== s && touches(box,other)) cost += other.main ? 5 : 1;
       }
@@ -296,32 +265,15 @@
     const center = screen + innerHeight/2;
     // More relative motion near the center, bounded at both edges.
     const falloff = Math.max(320,innerHeight*.45);
-    const tight = narrow.matches;
-    const extra = tight && pin ? pin.fullH+8 : 0;
-    let moving = false;
     for (const s of stars) {
-      const target = extra && s.base>pin.base+40 ? extra : 0;
-      if (calm.matches || reveal === 'instant' || Math.abs(target-s.gap)<.5) s.gap = target;
-      else {s.gap += (target-s.gap)*.24; moving = true;}
-      const drift = calm.matches ? 0 : s.depth*Math.tanh((center-s.base-s.gap)/falloff);
-      s.y = Math.round((s.base+s.gap+drift)*10)/10;
+      // Only scrolling moves a star. Captions and connections follow it.
+      const drift = calm.matches ? 0 : s.depth*Math.tanh((center-s.base)/falloff);
+      s.y = Math.round((s.base+drift)*10)/10;
       s.x = s.baseX;
       s.label = null;
     }
-    if (moving) schedule();
-    map.style.height = (height+extra)+'px';
     occupied.length = textBounds.length = 0;
-    if (focus) {
-      // If the previous description nudged this star, keep that offset
-      // under the pointer until it is selected or the preview ends.
-      if (pin || calm.matches) makeRoom(focus,null);
-      else {
-        focus.x += focus.shiftX;
-        focus.y += focus.shiftY;
-      }
-      show(focus,1,true);
-    }
-    for (const s of stars) if (s !== focus) makeRoom(s,focus?.label);
+    if (focus) show(focus,1,true);
     if (focus) for (const n of focus.neighbors) show(n,.96);
     if (hover && hover !== focus && !hover.label) show(hover,.95);
     let near = null, distance = 105;
@@ -340,7 +292,7 @@
       if (opacity>.08) show(s,opacity);
     }
     draw();
-    settled = !moving;
+    settled = true;
     for (const s of stars) {
       s.el.style.transform = 'translate('+s.x+'px,'+s.y+'px)';
       s.el.classList.toggle('visible',!!s.label);
@@ -350,15 +302,6 @@
         attr(s.detailHole,'width',0);
       }
     }
-    if (reveal && pin && !moving) {
-      const start = Math.min(pin.y-22,pin.label.y);
-      const end = Math.max(pin.y+22,pin.label.y+pin.label.h);
-      if (reveal === 'instant' || start-screen<85 || end-screen>innerHeight-35) {
-        scrollTo({top:top+start-Math.max(88,(innerHeight-end+start)/2),
-          behavior:calm.matches || reveal==='instant' ? 'instant' : 'smooth'});
-      }
-      reveal = false;
-    }
   }
   function select(star,restore=false) {
     clearTimeout(pending);
@@ -367,13 +310,11 @@
       pin.button.setAttribute('aria-pressed','false');
       if (pin.link) pin.link.tabIndex = -1;
     }
-    if (pin !== star && narrow.matches) settled = false;
     pin = star;
     if (pin) {
       pin.button.setAttribute('aria-pressed','true');
       if (pin.link) pin.link.tabIndex = 0;
     }
-    reveal = pin && (restore ? 'instant' : 'auto');
     if (!restore) {
       const url = new URL(location.href);
       url.hash = pin ? 'star-'+pin.key : '';
@@ -498,8 +439,6 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = e.target.closest('.north, #site-nav a[data-nav]');
     if (!link || link.target || link.hasAttribute('download')) return;
-    // The phone menu closes through its own cross-document transition.
-    if (document.documentElement.classList.contains('menu-open')) return;
     if (link !== north && !views[link.dataset.nav]) return;
     if (link.dataset.nav === document.body.dataset.page) {
       if (leaving) fadeContent(false);
