@@ -1,29 +1,20 @@
 // The playground shares these controls but has its own navigation.
 {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const menuLabelScale = .80;
   let press = null;
 
   function release(e) {
     if (!press || (e?.pointerId != null && e.pointerId !== press.id)) return;
-    const {control, motion, label, star} = press;
+    const {control, motion, star} = press;
     press = null;
     control.removeAttribute('data-pressed');
     if (!motion) return;
     const tapped = e?.type === 'pointerup';
-    if (label && tapped) {
-      // Allow for a late first frame during navigation. Reset after the
-      // 110ms label fade, while the 280ms backdrop is still closing.
-      motion.finish();
-      setTimeout(() => motion.cancel(),200);
-      return;
-    }
-    if (!tapped && (label || star)) {
+    if (!tapped && star) {
       // Slide away from any point in the press without jumping to full size.
-      const face = label || star;
-      const from = getComputedStyle(face).scale;
+      const from = getComputedStyle(star).scale;
       motion.cancel();
-      face.animate({scale:[from,1]}, {duration:320,easing:'cubic-bezier(.22,.62,.44,1.34)'});
+      star.animate({scale:[from,1]}, {duration:320,easing:'cubic-bezier(.22,.62,.44,1.34)'});
       return;
     }
     if (!tapped) {
@@ -44,21 +35,14 @@
     if (!control) return;
     control.setAttribute('data-pressed','');
     press = {id:e.pointerId, control};
-    if (calm.matches) return;
+    if (calm.matches || control.matches('#site-nav a')) return;
 
     // Shrink the artwork while keeping the full touch target in place.
-    const label = control.matches('.menu-open .destinations a') && control.firstElementChild;
-    if (label) {
-      press.label = label;
-      const from = getComputedStyle(label).scale;
-      press.motion = label.animate({scale:[from,menuLabelScale]}, {duration:125,easing:'ease-out',fill:'forwards'});
-      return;
-    }
     const star = control.querySelector('.beacon');
     const point = control.matches('.point') && control.querySelector('i');
     press.star = star || point;
     const row = control.matches('#work h3 a') && control.closest('article');
-    const face = press.star || row || control.querySelector('.menu-icon') || control;
+    const face = press.star || row || control;
     const scale = star ? .80 : point ? .68 : row ? .98 : control.matches('a') ? .95 : .90;
     const from = press.star ? getComputedStyle(face).scale : 1;
     press.motion = face.animate({scale:[from,scale]}, {duration:85,easing:'ease-out',fill:'forwards'});

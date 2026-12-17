@@ -40,9 +40,9 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   background:linear-gradient(#05070df7 5%,#05070de6 44%,transparent);
   opacity:0;transition:opacity .32s;
 }
-.scrolled:not(.menu-open) .bar::before {opacity:1}
+.scrolled .bar::before {opacity:1}
 .bar :is(.profiles,nav) {display:flex;align-items:center}
-.bar a,.bar button {
+.bar a {
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   height:44px;color:#b1bbd3;transition:color var(--nav-fade),text-shadow var(--nav-fade);
   touch-action:manipulation;pointer-events:auto;
@@ -52,129 +52,48 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 .bar .profiles a {width:39px}
 .bar .profiles svg {transition:filter var(--nav-fade)}
 .bar nav {position:relative;letter-spacing:.025em;pointer-events:auto}
-.bar :is(a,button):focus-visible {
+.bar a:focus-visible {
   outline:1.5px solid var(--acc);outline-offset:1px;color:white;border-radius:6px;
 }
-.bar a.on,.bar a.tracking {color:var(--ink);--dot-opacity:1}
-.bar:has(.destinations a.tracking) a.on:not(.tracking) {color:var(--mute);--dot-opacity:0}
+.bar a.on,.bar a.tracking {color:var(--ink)}
 .bar a.tracking {text-shadow:0 0 14px #b0c5ff99}
 .bar a.tracking svg {filter:drop-shadow(0 0 5px #9db4ff99)}
-/* Desktop shares one moving light. Each mobile label carries its own. */
-.nav-star,.bar .destinations a > span::before {
-  content:"";position:absolute;top:calc(50% - 2px);left:-1px;width:4px;height:4px;
+.nav-star {
+  position:absolute;top:calc(50% - 2px);left:5px;width:4px;height:4px;
   pointer-events:none;border-radius:50%;background:white;
   box-shadow:0 0 5px 1px #e6ecff,0 0 14px 4px #739bff99;
+  transition:transform .245s cubic-bezier(.22,.74,.24,1);
 }
-.bar .destinations a > span::before {
-  opacity:var(--dot-opacity,0);transition:opacity var(--nav-fade);
-}
-.bar .destinations {display:contents}
-.bar .site-menu,.bar .menu-sky,.bar .menu-contact {display:none}
 @media (width > 800px) {
-  /* Contiguous targets keep the star moving smoothly between neighbouring links. */
   .bar nav {margin-left:-6px}
   .bar nav a {padding-inline:18px}
   .bar .brand {color:#e6eeff;font-size:16px;font-weight:380;letter-spacing:.005em}
-  .bar .mobile-home,.bar .destinations a > span::before {display:none}
-  .nav-star {left:5px;transition:transform .26s cubic-bezier(.22,.75,.3,1)}
-}
-@media (width > 800px) and (prefers-reduced-motion:no-preference) {
-  .nav-star {view-transition-name:nav-star}
+  .bar .mobile-home {display:none}
+  .bar nav:has(a.tracking) a.on:not(.tracking) {color:var(--mute)}
 }
 @media (max-width:800px) {
-  :root {
-    --header:64px;--menu-inset:5px;--menu-size:60px;
-    --menu-origin:calc(100% - var(--menu-inset) - var(--menu-size) / 2) calc(var(--header) / 2);
-    --menu-close:.28s cubic-bezier(.4,0,.55,1);
+  :root {--header:64px}
+  .bar {padding:0}
+  .bar > .profiles,.bar .desktop-name {display:none}
+  .bar::before {
+    inset:0 0 -10px;opacity:1;
+    background:linear-gradient(#05070df2,#05070dc4 56%,transparent);
   }
-  html.menu-open {overflow:hidden}
-  .bar {padding:0 var(--menu-inset) 0 12px}
-  .bar > .profiles,.bar .desktop-name,.nav-star {display:none}
-  /* The marker moves with the text, inside the stationary link. */
-  .bar .destinations a > span {position:relative}
-  .bar .destinations a > span::before {left:-18px}
-  .bar .destinations a[data-pressed] {--dot-opacity:1}
-  .bar .destinations:has(a[data-pressed]) a.on:not([data-pressed]) {--dot-opacity:0}
-  .bar .site-menu:not([hidden]) {
-    display:grid;place-items:center;cursor:pointer;margin-left:auto;z-index:2;
-    width:var(--menu-size);height:var(--menu-size);padding:0;border:0;background:transparent;color:var(--ink);
+  .bar nav {width:min(80%,316px);margin:auto;letter-spacing:-.01em}
+  .bar nav a {
+    flex:1;height:56px;font-size:16px;font-weight:395;color:#aeb9d4;
+    transition:color .15s,text-shadow .18s;
   }
-  .menu-icon {position:relative;display:grid;place-items:center;width:26px;height:20px;pointer-events:none}
-  .menu-icon::before,.menu-icon::after,.menu-icon i {
-    content:"";position:absolute;width:26px;height:1.8px;border-radius:2px;
-    background:currentColor;transition:translate .13s ease-out .09s,rotate .13s ease-in,opacity .12s .08s;
+  .bar nav a:is(.on,.tracking,[data-pressed],:focus-visible) {
+    color:white;text-shadow:0 0 13px #b4cfff70;
   }
-  .menu-icon::before {translate:0 -9px}
-  .menu-icon::after {translate:0 9px}
-  .site-menu[aria-expanded=true] .menu-icon::before,.site-menu[aria-expanded=true] .menu-icon::after {translate:0 0;transition-delay:0s,.09s}
-  .site-menu[aria-expanded=true] .menu-icon::before {rotate:45deg}
-  .site-menu[aria-expanded=true] i {opacity:0;transition-delay:0s}
-  .site-menu[aria-expanded=true] .menu-icon::after {rotate:-45deg}
-
-  .bar .site-menu:not([hidden]) + nav {
-    position:fixed;inset:0;display:grid;visibility:hidden;
-    height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;
-    grid-template-rows:1fr auto;justify-items:center;gap:12px;
-    padding:max(var(--header),9dvh) 18px max(13dvh,env(safe-area-inset-bottom),16px);
-    --dim:#b3c1e1;--mute:#c2cdeb;--soft:#d9e3ff;
+  .bar nav a::before {
+    content:"";position:absolute;inset:-1px -3px;pointer-events:none;
+    background:radial-gradient(ellipse closest-side,#779eff40,transparent);
+    opacity:0;transition:opacity .2s;
   }
-  /* Only clip the backdrop. A composited clip on the nav itself can
-     leave visible links outside the hit area until the animation ends. */
-  .bar .site-menu:not([hidden]) + nav .menu-sky {
-    display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;
-    clip-path:circle(0% at var(--menu-origin));
-    background:url('/images/menu-sky.svg') center / auto 100% no-repeat,
-      radial-gradient(circle farthest-corner at var(--menu-origin),#5266a5 0%,#32477e 20%,#1b2b51 45%,transparent 78%),
-      radial-gradient(ellipse 105% 62% at 0% 112%,#304171,transparent),
-      #101931;
-  }
-  .bar nav.menu-animated {transition:visibility 0s .28s}
-  .bar nav.menu-animated .menu-sky {transition:clip-path var(--menu-close)}
-  .bar .site-menu[aria-expanded=true] + nav {visibility:visible;transition:none}
-  .bar .site-menu[aria-expanded=true] + nav .menu-sky {clip-path:circle(142% at var(--menu-origin))}
-  .bar .site-menu[aria-expanded=true] + nav.menu-animated .menu-sky {
-    transition:clip-path .36s cubic-bezier(.24,.35,.35,1);
-  }
-  /* Even a tap during opening must capture a complete sky at page swap. */
-  .bar .site-menu + nav.menu-pending,
-  .bar .site-menu + nav.menu-pending .menu-sky {visibility:visible;transition:none}
-  .bar .site-menu + nav.menu-pending .menu-sky {clip-path:circle(142% at var(--menu-origin))}
-  .bar .site-menu:not([hidden])[aria-expanded=false] + nav > div {opacity:0}
-  .bar nav.menu-animated > div {transition:opacity .11s ease-in}
-  .bar .site-menu[aria-expanded=true] + nav.menu-animated > div {
-    transition:opacity .16s ease-out .13s;
-  }
-  .bar .site-menu[aria-expanded=true] + nav.menu-animated > .menu-contact {transition-delay:.19s}
-  .bar .site-menu:not([hidden]) + nav .destinations {
-    display:flex;flex-direction:column;align-items:center;
-    gap:clamp(4px,1.5dvh,16px);
-  }
-  #site-nav .destinations a {
-    display:flex;padding:0 10px;height:clamp(50px,7.6dvh,70px);
-    font-size:clamp(32px,min(10vw,5dvh),42px);
-    letter-spacing:-.036em;font-weight:285;color:var(--dim);
-  }
-  #site-nav .destinations a:is(.on,.tracking,[data-pressed],:focus-visible) {
-    color:var(--ink);text-shadow:0 0 25px #aec6ff52;
-  }
-  #site-nav:has(.destinations a.tracking) .destinations a.on:not(.tracking) {color:var(--dim);text-shadow:none}
-  .site-menu:not([hidden]) + #site-nav .menu-contact {
-    display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:0;
-  }
-  .bar .menu-contact .profiles {margin:0;gap:clamp(10px,4vw,25px)}
-  #site-nav .menu-contact a {width:44px;padding:0;color:var(--soft)}
-  #site-nav .menu-contact .profiles svg {scale:1.1}
-  #site-nav .menu-contact .menu-mail {width:auto;padding-inline:8px;font-size:15px;color:var(--mute);overflow-wrap:anywhere}
-  #site-nav .menu-contact a:is(.tracking,:focus-visible) {color:white}
-  .bar .site-menu[hidden] + #site-nav {gap:0;margin-inline:auto}
-  .bar .site-menu[hidden] + #site-nav a {font-size:14px;padding-inline:9px}
-}
-@media (max-width:800px) and (max-height:490px) {
-  .bar .site-menu:not([hidden]) + nav {
-    padding-block:46px max(8px,env(safe-area-inset-bottom));gap:6px;
-  }
-  .bar .site-menu:not([hidden]) + nav .destinations {gap:2px}
-  #site-nav .destinations a {height:44px;font-size:30px}
+  .bar nav a[data-pressed]::before {opacity:1;transition-duration:.065s}
+  .nav-star {top:auto;bottom:7px;left:-2px}
 }
 
 /* Keep the star at the same coordinates on Home and About. */
@@ -250,27 +169,9 @@ body[data-page=about] .north-title::after {
 @keyframes drift {from {transform:translate(-9%,-4%) rotate(-12deg)}to {transform:translate(5%,5%) rotate(16deg)}}
 body[data-page=about] .north .mist {opacity:.5;top:-58px}
 @view-transition {navigation:auto}
-@media (max-width:800px) and (prefers-reduced-motion:no-preference) {
-  /* The outgoing sky peels away over the destination. A fast navigation
-     can capture the controls mid-press, so let them finish fading separately. */
-  html.menu-open {view-transition-name:menu-cover}
-  html.menu-open .bar {view-transition-name:none}
-  .menu-pending .destinations {view-transition-name:menu-links}
-  .menu-pending .menu-contact {view-transition-name:menu-contact}
-  .site-menu {view-transition-name:menu-toggle}
-  ::view-transition-group(menu-toggle) {z-index:12}
-  ::view-transition-old(menu-toggle) {display:none}
-  ::view-transition-new(menu-toggle) {animation:none}
-  ::view-transition-group(menu-links),::view-transition-group(menu-contact) {z-index:11;animation-duration:.1s}
-  ::view-transition-group(menu-cover) {z-index:10;animation:none}
-  ::view-transition-new(root):only-child {animation:none}
-  ::view-transition-old(menu-cover) {animation:close-menu var(--menu-close) both}
-  @keyframes close-menu {
-    from {clip-path:circle(142% at var(--menu-origin))}
-    to {clip-path:circle(0% at var(--menu-origin))}
-  }
-}
 @media (prefers-reduced-motion:no-preference) {
+  .nav-star {view-transition-name:nav-star}
+  ::view-transition-group(nav-star) {animation-duration:.245s;animation-timing-function:cubic-bezier(.22,.74,.24,1)}
   .bar {view-transition-name:site-bar}
   /* Flatten the sky with its page. A separate transition layer would
      put the stars in front of opaque text and the constellation. */

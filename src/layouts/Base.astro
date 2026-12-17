@@ -55,23 +55,13 @@ const cur = k => (navOn === k ? 'page' : undefined);
 </head>
 <body data-page={page}>
 {page !== 'lab' && <header class="bar">
-<button type="button" class="site-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav" hidden>
-  <span class="menu-icon" aria-hidden="true"><i></i></span>
-</button>
 <nav id="site-nav" aria-label="Main">
-  <span class="menu-sky" aria-hidden="true"></span>
   <span class="nav-star" aria-hidden="true" hidden></span>
-  <div class="destinations">
-    <a href="/" data-nav="home" class:list={['brand', on('home')]} aria-current={cur('home')}>
-      <span class="mobile-home">Home</span><span class="desktop-name">{SITE.name}</span>
-    </a>
-    <a href="/work/" data-nav="work" class={on('work')} aria-current={cur('work')}><span>Work</span></a>
-    <a href="/about/" id="nav-about" data-nav="about" class={on('about')} aria-current={cur('about')}><span>About</span></a>
-  </div>
-  <div class="menu-contact">
-    <Profiles mobile />
-    <a class="menu-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-  </div>
+  <a href="/" data-nav="home" class:list={['brand', on('home')]} aria-current={cur('home')}>
+    <span class="mobile-home">Home</span><span class="desktop-name">{SITE.name}</span>
+  </a>
+  <a href="/work/" data-nav="work" class={on('work')} aria-current={cur('work')}><span>Work</span></a>
+  <a href="/about/" id="nav-about" data-nav="about" class={on('about')} aria-current={cur('about')}><span>About</span></a>
 </nav>
 <Profiles />
 </header>}

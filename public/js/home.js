@@ -354,7 +354,7 @@
     if (pin && !e.target.closest('.node,a')) select(null);
   });
   document.addEventListener('keydown',e => {
-    if (app.hidden || e.key!=='Escape' || document.documentElement.classList.contains('menu-open')) return;
+    if (app.hidden || e.key!=='Escape') return;
     if (pin) pin.button.focus({preventScroll:true});
     select(null);
   });
@@ -447,8 +447,7 @@
     e.preventDefault();
     // The star toggles, but repeated clicks on a named page keep that destination.
     if (leaving && link !== north) return;
-    // On phones, put the new content under the menu before its first closing frame.
-    if (calm.matches || (link !== north && matchMedia('(max-width: 800px)').matches)) swap();
+    if (calm.matches) swap();
     else fadeContent(!leaving);
   });
   addEventListener('pagehide',() => {
