@@ -5,21 +5,21 @@ const mobile = matchMedia('(max-width: 800px)');
 const background = document.querySelectorAll('body > main, #sitefoot');
 const nav = header.querySelector('nav');
 const navStar = nav.querySelector('.nav-star');
-function positionStar() {
-  // Touch feedback belongs to the label. The star moves only on a page change.
-  const preview = !mobile.matches && nav.querySelector('a.tracking');
-  const link = preview || nav.querySelector('a.on');
+function positionMobileStar() {
+  if (!mobile.matches) return;
+  const link = nav.querySelector('a.on');
   navStar.hidden = !link;
   if (!link) return;
-  const x = link.offsetLeft + (mobile.matches ? link.offsetWidth / 2 : 0);
+  const x = link.offsetLeft + link.offsetWidth / 2;
   navStar.style.transform = `translateX(${x}px)`;
 }
-new MutationObserver(positionStar).observe(nav, {
-  subtree:true, attributes:true, attributeFilter:['class']
+new MutationObserver(positionMobileStar).observe(nav, {
+  subtree:true, attributes:true, attributeFilter:['aria-current']
 });
-const linkSizes = new ResizeObserver(positionStar);
+const linkSizes = new ResizeObserver(positionMobileStar);
 for (const link of nav.querySelectorAll('a')) linkSizes.observe(link);
-positionStar();
+mobile.addEventListener('change', positionMobileStar);
+positionMobileStar();
 
 function highlight(link = null) {
   header.querySelector('a.tracking')?.classList.remove('tracking');

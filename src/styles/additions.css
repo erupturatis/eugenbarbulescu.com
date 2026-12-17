@@ -54,11 +54,10 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 .bar a.on,.bar a.tracking {color:var(--ink)}
 .bar a.tracking {text-shadow:0 0 14px #b0c5ff99}
 .bar a.tracking svg {filter:drop-shadow(0 0 5px #9db4ff99)}
-.nav-star {
-  position:absolute;top:calc(50% - 2px);left:5px;width:4px;height:4px;
+.nav-star,.bar nav a::after {
+  position:absolute;width:4px;height:4px;
   pointer-events:none;border-radius:50%;background:white;
   box-shadow:0 0 5px 1px #e6ecff,0 0 14px 4px #739bff99;
-  transition:transform .245s cubic-bezier(.22,.74,.24,1);
 }
 @media (width > 800px) {
   .bar {
@@ -68,8 +67,13 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   }
   .bar nav a {padding-inline:18px}
   .bar .brand {color:#e6eeff;font-size:16px;font-weight:380;letter-spacing:.005em}
-  .bar .mobile-home {display:none}
-  .bar nav:has(a.tracking) a.on:not(.tracking) {color:var(--mute)}
+  .bar .mobile-home,.nav-star {display:none}
+  .bar nav a::after {
+    content:"";top:calc(50% - 2px);left:5px;
+    opacity:var(--star-opacity,0);transition:opacity var(--nav-fade);
+  }
+  .bar nav a:is(.on,.tracking) {--star-opacity:1}
+  .bar nav:has(a.tracking) a.on:not(.tracking) {color:var(--mute);--star-opacity:0}
 }
 @media (max-width:800px) {
   :root {--header:64px}
@@ -92,7 +96,10 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
     opacity:0;transition:opacity .2s;
   }
   .bar nav a[data-pressed]::before {opacity:1;transition-duration:.065s}
-  .nav-star {top:auto;bottom:7px;left:-2px}
+  .nav-star {
+    bottom:7px;left:-2px;
+    transition:transform .245s cubic-bezier(.22,.74,.24,1);
+  }
 }
 
 /* Keep the star at the same coordinates on Home and About. */
