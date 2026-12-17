@@ -41,7 +41,7 @@ Use `npm test` and `npm run check:lab` for the shared tests and type checks. Run
 | Footer | `src/components/Footer.astro` |
 | Legacy redirects (`/story/…`) | `src/pages/story/[key].astro` |
 | Colours, type, layout | `src/styles/site.css` and `src/styles/additions.css` |
-| Icons and link-preview image | `public/favicon.svg`, `public/*.png`, `public/og.png` |
+| Icons and link-preview image | `public/favicon.svg`, `public/*.png`, `src/pages/og.png.js` |
 
 ### Writing drafts
 
