@@ -19,12 +19,24 @@
     fetch('/api/count?' + params, {method:'POST', credentials:'omit', referrerPolicy:'origin', keepalive:true}).catch(() => {});
   }
   count('view');
+  // Only send fixed labels. Never include a URL, a button's text or a user's input.
+  const destinations = new Map([
+    ['/','to_home'], ['/about/','to_about'], ['/work/','to_work'],
+    ['/work/linear-algebra/','to_playground'], ['/work/msft/','to_msft'],
+    ['/work/hyper/','to_hyper'], ['/work/analog/','to_analog'], ['/work/navi/','to_navi']
+  ]);
   function onClick(e) {
     if (!e.isTrusted || e.button > 1) return;
     const a = e.target.closest?.('a[href]');
-    if (!a) return;
-    const event = social.get(a.hostname);
-    if (event) count(event);
+    if (!a) {
+      if (e.button === 0 && e.target.closest?.('button, [role="button"]')) count('button');
+      return;
+    }
+    if (a.protocol === 'mailto:') return count('email');
+    if (a.protocol !== 'https:' && a.protocol !== 'http:') return;
+    if (a.hostname !== location.hostname) return count(social.get(a.hostname) || 'external');
+    const fallback = a.pathname.startsWith('/blog/') ? 'to_article' : 'internal_link';
+    count(destinations.get(a.pathname) || fallback);
   }
   document.addEventListener('click', onClick, true);
   document.addEventListener('auxclick', onClick, true);

@@ -34,3 +34,61 @@ for (const [path, init] of sent) {
 assert.deepEqual(db.prepare('SELECT source,page,event,total FROM daily ORDER BY event').all().map(Object.values),
   [['hn','playground','view',2],['hn','playground','x',2]]);
 console.log('Verified source filtering, privacy opt-out, click counting and aggregation.');
+
+// Exercise the same delegated listener on the Work page and the playground.
+context.navigator.globalPrivacyControl = false;
+context.location = new URL(origin + '/work/');
+runInNewContext(script, context);
+const tap = (href, button=0, isTrusted=true) => {
+  const target = { closest: selector => selector === 'a[href]' ? (href ? new URL(href, origin) : null) : {} };
+  listeners[button ? 'auxclick' : 'click']({target,button,isTrusted});
+};
+const start = sent.length;
+tap('/work/linear-algebra/?secret=private#hidden');
+tap('https://github.com/erupturatis', 1);
+tap('mailto:private@example.com');
+tap(null);
+tap('/work/', 2);
+tap('/work/', 0, false);
+context.location = new URL(origin + '/work/linear-algebra/');
+tap(null);
+assert.deepEqual(sent.slice(start).map(([path])=>path),[
+  '/api/count?source=other&page=work&event=to_playground',
+  '/api/count?source=other&page=work&event=github',
+  '/api/count?source=other&page=work&event=email',
+  '/api/count?source=other&page=work&event=button',
+  '/api/count?source=other&page=playground&event=button'
+]);
+for (const [path, init] of sent.slice(start)) {
+  const req = new Request(origin+path, {...init, headers:{Origin:origin}});
+  assert.equal((await worker.fetch(req,env)).status,204);
+}
+
+// Node's Web Crypto lacks the Workers timingSafeEqual extension.
+const { createHash, timingSafeEqual } = await import('node:crypto');
+crypto.subtle.timingSafeEqual = timingSafeEqual;
+const auth = 'test:local-test-only';
+const dashboardEnv = {
+  ANALYTICS_DIGEST:createHash('sha256').update(auth).digest('hex'),
+  COUNTS:{prepare:sql=>({bind:date=>({all:()=>({results:db.prepare(sql).all(date)})})})}
+};
+const report = (path, token, bindings=dashboardEnv) => worker.fetch(
+  new Request(origin+path,{headers:token ? {Authorization:'Basic '+btoa(token)} : {}}),bindings
+);
+assert.equal((await report('/analytics')).status,308);
+for (const res of [await report('/analytics/'), await report('/analytics/', 'test:wrong'), await report('/analytics/',auth,{})]) {
+  assert.equal(res.status,401);
+  assert.match(res.headers.get('Cache-Control'),/no-store/);
+  assert(!res.headers.has('Location'));
+}
+db.exec("INSERT INTO daily VALUES ('2020-01-01','direct','work','github',5), (date('now'),'direct','playground','interact',12)");
+const result = await report('/analytics/?days=1',auth);
+assert.equal(result.status,200);
+assert.match(result.headers.get('Cache-Control'),/no-store/);
+const html = await result.text();
+assert.match(html,/Total clicks<\/dt><dd>7</);
+assert.match(html,/Links to playground<\/dt><dd>1</);
+assert.match(await (await report('/analytics/?page=playground',auth)).text(),/Total clicks<\/dt><dd>3</);
+assert.match(await (await report('/analytics/?days=all',auth)).text(),/Total clicks<\/dt><dd>12</);
+assert.doesNotMatch(await (await report('/analytics/?page=%3Cscript%3E',auth)).text(),/<script>/);
+console.log('Verified private click dashboard, time ranges, sections and button counts.');

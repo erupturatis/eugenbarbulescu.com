@@ -8,12 +8,14 @@
     { "pattern": "eugenbarbulescu.com", "custom_domain": true }
   ],
   "main": "./worker.js",
+  // SHA-256 of username:password. Only use a randomly generated 256-bit password.
+  "vars": { "ANALYTICS_DIGEST": "676c5e3927ce6a4f55de0cb6e59afd1ae1172416742dd513a541f8c1b2a5ae47" },
   "d1_databases": [
     { "binding": "COUNTS", "database_name": "eugen-site-counts", "database_id": "191cacc2-a0ed-481b-b4ce-a770d789d562" }
   ],
   "assets": {
     "binding": "ASSETS",
-    "run_worker_first": ["/api/count"],
+    "run_worker_first": ["/api/count", "/analytics", "/analytics/*"],
     "directory": "./dist",
     // /about → /about/ and so on
     "html_handling": "auto-trailing-slash",

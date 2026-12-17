@@ -119,3 +119,17 @@ CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, source TEXT NOT NULL, page 
 - `src/lib/work.js` and `src/lib/blog.js` prepare project data and render Markdown posts.
 - `public/_headers` — caching rules for Cloudflare.
 - Self-hosted Geist and Geist Mono in `public/fonts/` (Latin and Latin Extended).
+
+## Private click dashboard
+
+Open https://eugenbarbulescu.com/analytics/ and sign in with the generated login.
+The Worker reads daily click totals directly from D1. Date ranges use UTC and
+include today. The page filter selects where the click occurred. The playground
+link metric counts links pointing there, while the Playground filter counts
+clicks within it. Buttons are grouped. Existing social totals carry over.
+
+Only the verifier is stored in wrangler.jsonc. To rotate the login, generate a
+new cryptographically random 32-byte password encoded as base64url, store it
+privately, and set ANALYTICS_DIGEST to the lowercase SHA-256 hex digest of
+the UTF-8 string `eugen:<password>` without a newline. Deploy the changed
+verifier. Never use a human-chosen password or commit the actual credentials.
