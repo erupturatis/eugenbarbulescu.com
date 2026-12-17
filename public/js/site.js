@@ -7,6 +7,21 @@ const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
 const mobile = matchMedia('(max-width: 800px)');
 const background = document.querySelectorAll('body > main, #sitefoot');
 const nav = header.querySelector('nav');
+const destinations = nav.querySelector('.destinations');
+const navStar = nav.querySelector('.nav-star');
+function positionStar() {
+  const link = destinations.querySelector('a.tracking') || destinations.querySelector('a.on');
+  navStar.hidden = mobile.matches || !link;
+  if (!navStar.hidden) navStar.style.transform = `translateX(${link.offsetLeft}px)`;
+}
+// Follow hover, keyboard focus and page changes, including Back/Forward.
+new MutationObserver(positionStar).observe(destinations, {
+  subtree:true, attributes:true, attributeFilter:['class']
+});
+const linkSizes = new ResizeObserver(positionStar);
+for (const link of destinations.querySelectorAll('a')) linkSizes.observe(link);
+positionStar();
+
 function highlight(link = null) {
   header.querySelector('a.tracking')?.classList.remove('tracking');
   link?.classList.add('tracking');
@@ -55,8 +70,8 @@ nav.addEventListener('click', e => {
 mobile.addEventListener('change', () => {
   const focus = document.activeElement;
   resetMenu();
-  if (mobile.matches && (nav.contains(focus) || focus.closest('.identity'))) menu.focus();
-  if (!mobile.matches && (focus === menu || focus.matches('.mobile-home') || focus.closest('.menu-contact'))) header.querySelector('.brand').focus();
+  if (mobile.matches && header.contains(focus)) menu.focus();
+  if (!mobile.matches && (focus === menu || focus.closest('.menu-contact'))) header.querySelector('.brand').focus();
 });
 // A history restoration can bring back the open menu from the page cache.
 function resetMenu() {
@@ -147,6 +162,8 @@ function warm(e) {
   const a = e.target.closest?.('a[href]');
   if (!a || a.matches('.north') || a.origin !== location.origin ||
       a.pathname === location.pathname || warmed.has(a.pathname)) return;
+  if (!mobile.matches && a.matches('[data-nav="home"],[data-nav="about"]') &&
+      document.querySelector('#star-pages')) return;
   warmed.add(a.pathname);
   const link = document.createElement('link');
   link.rel = 'prefetch';

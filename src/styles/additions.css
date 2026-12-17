@@ -24,7 +24,7 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 @keyframes tw {50%{opacity:.35}}
 
 
-/* Equal optical margins for the name and About, including the link padding. */
+/* Optical margins account for the padding around the name and social icons. */
 .bar,.bar * {box-sizing:border-box}
 .bar {
   --edge:clamp(24px,2.1vw,36px);
@@ -41,34 +41,46 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   opacity:0;transition:opacity .32s;
 }
 .scrolled:not(.menu-open) .bar::before {opacity:1}
-.bar :is(.identity,.profiles,nav) {display:flex;align-items:center}
+.bar :is(.profiles,nav) {display:flex;align-items:center}
 .bar a,.bar button {
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   height:44px;color:#b1bbd3;transition:color var(--nav-fade),text-shadow var(--nav-fade);
   touch-action:manipulation;pointer-events:auto;
 }
-.bar .brand {color:#dae1f5;font-size:16px;font-weight:380;letter-spacing:.005em;padding-inline:12px}
-.bar .profiles {margin-left:3px;gap:1px}
+.bar > .profiles {margin:0 6px 0 auto;gap:1px}
+.bar > .profiles a {color:#9eaac6}
 .bar .profiles a {width:39px}
 .bar .profiles svg {transition:filter var(--nav-fade)}
-.bar nav {margin-left:auto;gap:14px;letter-spacing:.025em;pointer-events:auto}
-.bar nav a {padding-inline:12px}
+.bar nav {position:relative;letter-spacing:.025em;pointer-events:auto}
 .bar :is(a,button):focus-visible {
   outline:1.5px solid var(--acc);outline-offset:1px;color:white;border-radius:6px;
 }
 .bar a.on,.bar a.tracking {color:var(--ink);--dot-opacity:1}
-.bar:has(.brand.tracking,.destinations a.tracking) a.on:not(.tracking) {color:var(--mute);--dot-opacity:0}
+.bar:has(.destinations a.tracking) a.on:not(.tracking) {color:var(--mute);--dot-opacity:0}
 .bar a.tracking {text-shadow:0 0 14px #b0c5ff99}
 .bar a.tracking svg {filter:drop-shadow(0 0 5px #9db4ff99)}
-/* Only page links have a light. Social icons brighten in place. */
-.bar :is(.brand,.destinations a > span)::before {
+/* Desktop shares one moving light. Each mobile label carries its own. */
+.nav-star,.bar .destinations a > span::before {
   content:"";position:absolute;top:calc(50% - 2px);left:-1px;width:4px;height:4px;
   pointer-events:none;border-radius:50%;background:white;
   box-shadow:0 0 5px 1px #e6ecff,0 0 14px 4px #739bff99;
+}
+.bar .destinations a > span::before {
   opacity:var(--dot-opacity,0);transition:opacity var(--nav-fade);
 }
 .bar .destinations {display:contents}
-.bar .site-menu,.bar .menu-sky,.bar nav .mobile-home,.bar .menu-contact {display:none}
+.bar .site-menu,.bar .menu-sky,.bar .menu-contact {display:none}
+@media (width > 800px) {
+  /* Contiguous targets keep the star moving smoothly between neighbouring links. */
+  .bar nav {margin-left:-6px}
+  .bar nav a {padding-inline:18px}
+  .bar .brand {color:#e6eeff;font-size:16px;font-weight:380;letter-spacing:.005em}
+  .bar .mobile-home,.bar .destinations a > span::before {display:none}
+  .nav-star {left:5px;transition:transform .26s cubic-bezier(.22,.75,.3,1)}
+}
+@media (width > 800px) and (prefers-reduced-motion:no-preference) {
+  .nav-star {view-transition-name:nav-star}
+}
 @media (max-width:800px) {
   :root {
     --header:64px;--menu-inset:5px;--menu-size:60px;
@@ -77,7 +89,7 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   }
   html.menu-open {overflow:hidden}
   .bar {padding:0 var(--menu-inset) 0 12px}
-  .bar .identity {display:none}
+  .bar > .profiles,.bar .desktop-name,.nav-star {display:none}
   /* The marker moves with the text, inside the stationary link. */
   .bar .destinations a > span {position:relative}
   .bar .destinations a > span::before {left:-18px}

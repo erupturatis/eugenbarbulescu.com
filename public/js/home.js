@@ -439,8 +439,8 @@
     about.hidden = page !== 'about';
     north.href = page === 'home' ? views.about.path : views.home.path;
     north.setAttribute('aria-label',view.label);
-    for (const link of document.querySelectorAll('.bar [data-nav], .mobile-home')) {
-      const current = (link.dataset.nav || 'home') === page;
+    for (const link of document.querySelectorAll('.bar [data-nav]')) {
+      const current = link.dataset.nav === page;
       link.classList.toggle('on', current);
       if (current) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
@@ -490,12 +490,24 @@
     stopFade();
     const page = app.hidden ? 'home' : 'about';
     history.pushState(null,'',views[page].path);
+    scrollTo({top:0,behavior:'instant'});
     showPage(page);
     fadeContent(false);
   }
-  north.addEventListener('click',e => {
+  document.addEventListener('click',e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('.north, #site-nav a[data-nav]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    // The phone menu closes through its own cross-document transition.
+    if (document.documentElement.classList.contains('menu-open')) return;
+    if (link !== north && !views[link.dataset.nav]) return;
+    if (link.dataset.nav === document.body.dataset.page) {
+      if (leaving) fadeContent(false);
+      return;
+    }
     e.preventDefault();
+    // The star toggles, but repeated clicks on a named page keep that destination.
+    if (leaving && link !== north) return;
     if (calm.matches) swap();
     else fadeContent(!leaving);
   });
