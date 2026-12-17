@@ -24,14 +24,11 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 @keyframes tw {50%{opacity:.35}}
 
 
-/* Optical margins account for the padding around the name and social icons. */
 .bar,.bar * {box-sizing:border-box}
 .bar {
-  --edge:clamp(24px,2.1vw,36px);
   --nav-fade:.22s ease;
   position:fixed;inset:0 0 auto;z-index:30;
   display:flex;align-items:center;height:var(--header);
-  padding:0 calc(var(--edge) - 12px);
   font:var(--nw) var(--nsz)/1.4 var(--ui);
   pointer-events:none;
 }
@@ -47,9 +44,8 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   height:44px;color:#b1bbd3;transition:color var(--nav-fade),text-shadow var(--nav-fade);
   touch-action:manipulation;pointer-events:auto;
 }
-.bar > .profiles {margin:0 6px 0 auto;gap:1px}
-.bar > .profiles a {color:#9eaac6}
-.bar .profiles a {width:39px}
+.bar > .profiles {margin-left:auto;gap:1px}
+.bar .profiles a {width:44px}
 .bar .profiles svg {transition:filter var(--nav-fade)}
 .bar nav {position:relative;letter-spacing:.025em;pointer-events:auto}
 .bar a:focus-visible {
@@ -65,7 +61,11 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   transition:transform .245s cubic-bezier(.22,.74,.24,1);
 }
 @media (width > 800px) {
-  .bar nav {margin-left:-6px}
+  .bar {
+    --edge:clamp(36px,2.8vw,48px);
+    /* Align the visible star and GitHub mark, accounting for their button insets. */
+    padding-inline:calc(var(--edge) - 5px) calc(var(--edge) - 14px);
+  }
   .bar nav a {padding-inline:18px}
   .bar .brand {color:#e6eeff;font-size:16px;font-weight:380;letter-spacing:.005em}
   .bar .mobile-home {display:none}
@@ -73,7 +73,6 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 }
 @media (max-width:800px) {
   :root {--header:64px}
-  .bar {padding:0}
   .bar > .profiles,.bar .desktop-name {display:none}
   .bar::before {
     inset:0 0 -10px;opacity:1;

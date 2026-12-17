@@ -6,11 +6,11 @@ const { mobile = false } = Astro.props;
 ---
 <div class="profiles" role="group" aria-label="Social profiles">
   <a target="_blank" rel="noopener noreferrer" href={SITE.profiles.X} aria-label={mobile ? 'Twitter (X)' : 'X'} title="X">
-    <svg width={mobile ? 17 : 13} height={mobile ? 17 : 13} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width={17} height={17} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M18.9 2H22l-7.7 8.8L23.4 22h-7.1l-5.6-7.3L4.3 22H1.1l8.1-9.2L.5 2h7.3l5.1 6.7L18.9 2ZM17 20h2.3L6.6 3.9H4.1Z" fill-rule="evenodd"/>
     </svg>
   </a>
-  <a target="_blank" rel="noopener noreferrer" href={SITE.profiles.YouTube} aria-label="YouTube" title="YouTube"><Youtube size={mobile ? 23 : 18} strokeWidth={1.55} aria-hidden="true" /></a>
-  <a target="_blank" rel="noopener noreferrer" href={SITE.profiles.GitHub} aria-label="GitHub" title="GitHub"><Github size={mobile ? 21 : 16} strokeWidth={1.55} aria-hidden="true" /></a>
+  <a target="_blank" rel="noopener noreferrer" href={SITE.profiles.YouTube} aria-label="YouTube" title="YouTube"><Youtube size={mobile ? 23 : 21} strokeWidth={1.55} aria-hidden="true" /></a>
+  <a target="_blank" rel="noopener noreferrer" href={SITE.profiles.GitHub} aria-label="GitHub" title="GitHub"><Github size={mobile ? 21 : 19} strokeWidth={1.55} aria-hidden="true" /></a>
   {mobile && <a target="_blank" rel="noopener noreferrer" href={SITE.profiles.LinkedIn} aria-label="LinkedIn" title="LinkedIn"><Linkedin size={20} strokeWidth={1.55} aria-hidden="true" /></a>}
 </div>
