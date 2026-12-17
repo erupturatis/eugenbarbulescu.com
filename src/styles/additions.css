@@ -61,8 +61,8 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
 @media (width > 800px) {
   .bar {
     --edge:clamp(36px,2.8vw,48px);
-    /* Align the visible star and GitHub mark, accounting for their button insets. */
-    padding-inline:calc(var(--edge) - 5px) calc(var(--edge) - 14px);
+    /* The star sits 5px inside its link and 8px closer to the edge than GitHub. */
+    padding-inline:calc(var(--edge) - 13px) calc(var(--edge) - 14px);
   }
   .bar nav a {padding-inline:18px}
   .bar .mobile-home,.nav-star {display:none}
