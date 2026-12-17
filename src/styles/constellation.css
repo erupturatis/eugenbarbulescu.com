@@ -79,7 +79,8 @@ body[data-page=home] #app {
   background:var(--night);border-radius:4px;
   box-shadow:0 0 0 4px var(--night),0 0 10px 6px var(--night);
 }
-.node.primary label {color:white}
+/* Keep the title and date above the shadow cast by the details below. */
+.node.primary label {position:relative;z-index:1;color:white}
 .node.primary.insight label {color:#c1d1ff}
 .caption small {display:block;font:360 11.5px/1.55 var(--mono);letter-spacing:.015em;color:#9daac7;margin-top:3px}
 .more {
