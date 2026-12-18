@@ -63,20 +63,6 @@
       "col": "w",
       "desc": "This was my first time building a game at a jam."
     },
-    "talk": {
-      "lab": "Talk at GDG × DevFest",
-      "date": "Dec 2026",
-      "tier": 3,
-      "col": "w",
-      "desc": ""
-    },
-    "house": {
-      "lab": "Joined the Cluj hacker house",
-      "date": "Sep 2026",
-      "tier": 3,
-      "col": "w",
-      "desc": ""
-    },
     "eeml": {
       "lab": "EEML acceptance",
       "date": "Apr 2026",
@@ -90,13 +76,6 @@
       "tier": 2,
       "col": "w",
       "desc": "I contributed to the winning paper in the Bachelor’s track on Hyperflux."
-    },
-    "law": {
-      "lab": "Neural Pruning Law Hypothesis",
-      "date": "Feb 2026",
-      "tier": 3,
-      "col": "b",
-      "desc": ""
     },
     "seerc": {
       "lab": "RCPC bronze medal",
@@ -113,49 +92,35 @@
       "desc": ""
     },
     "icpc24": {
-      "lab": "ICPC Balkans, again",
+      "lab": "ICPC 2024",
       "date": "Nov 2024",
       "tier": 3,
       "col": "w",
       "desc": ""
     },
-    "demo": {
-      "lab": "Robot demo worked",
-      "date": "Aug 2024",
-      "tier": 3,
-      "col": "w",
-      "desc": "Navigation success in noisy tests went from 45% to 91%."
-    },
     "books": {
-      "lab": "I learn best from books",
+      "lab": "I absolutely love reading books",
       "date": "Jul 2024",
       "tier": 3,
       "col": "b",
       "desc": ""
     },
     "flus": {
-      "lab": "Freelance for a US startup",
+      "lab": "Tech freelance gig",
       "date": "Mar 2024",
       "tier": 3,
       "col": "w",
       "desc": ""
     },
     "viral": {
-      "lab": "Around 3,000 daily visitors",
+      "lab": "First commercial launch",
       "date": "Aug 2023",
       "tier": 3,
       "col": "w",
-      "desc": "People came to try Navigolearn, but few returned."
-    },
-    "hack": {
-      "lab": "Navigolearn prototype",
-      "date": "Dec 2022",
-      "tier": 3,
-      "col": "w",
-      "desc": "We built the first version in under 48 hours at Polihack."
+      "desc": "Navigolearn, ~8,000 visitors"
     },
     "icpc23": {
-      "lab": "ICPC Balkans",
+      "lab": "ICPC 2023",
       "date": "Nov 2023",
       "tier": 3,
       "col": "w",
@@ -183,38 +148,10 @@
       "desc": ""
     },
     "fb": {
-      "lab": "Get feedback early",
+      "lab": "Get feedback early or get punched in the face hard later",
       "date": "Oct 2023",
       "tier": 3,
       "col": "b",
-      "desc": ""
-    },
-    "power": {
-      "lab": "Convincing power matters",
-      "date": "Sep 2024",
-      "tier": 3,
-      "col": "b",
-      "desc": ""
-    },
-    "ask": {
-      "lab": "Ask everyone before deciding",
-      "date": "May 2026",
-      "tier": 3,
-      "col": "b",
-      "desc": ""
-    },
-    "rebuild": {
-      "lab": "Rebuilt Navigolearn from scratch",
-      "date": "May 2023",
-      "tier": 3,
-      "col": "w",
-      "desc": ""
-    },
-    "sim": {
-      "lab": "Built a 500× faster game simulation",
-      "date": "Jul 2022",
-      "tier": 3,
-      "col": "w",
       "desc": ""
     },
     "playground": {
@@ -229,10 +166,6 @@
     [
       "stealth",
       "playground"
-    ],
-    [
-      "navi",
-      "hack"
     ],
     [
       "navi",
@@ -259,36 +192,12 @@
       "stealth"
     ],
     [
-      "analog",
-      "demo"
-    ],
-    [
       "books",
       "hyper"
     ],
     [
       "hyper",
       "papers"
-    ],
-    [
-      "papers",
-      "law"
-    ],
-    [
-      "law",
-      "eeml"
-    ],
-    [
-      "law",
-      "brait"
-    ],
-    [
-      "stealth",
-      "house"
-    ],
-    [
-      "stealth",
-      "talk"
     ],
     [
       "jam",
@@ -333,26 +242,6 @@
     [
       "fb",
       "hyper"
-    ],
-    [
-      "analog",
-      "power"
-    ],
-    [
-      "power",
-      "msft"
-    ],
-    [
-      "ask",
-      "stealth"
-    ],
-    [
-      "navi",
-      "rebuild"
-    ],
-    [
-      "aow",
-      "sim"
     ]
   ],
   "links": {
@@ -360,21 +249,9 @@
       "href": "/work/hyper/",
       "label": "About the paper"
     },
-    "analog": {
-      "href": "/work/analog/",
-      "label": "Read about Analogmind"
-    },
-    "navi": {
-      "href": "/work/navi/",
-      "label": "Read about Navigolearn"
-    },
     "playground": {
       "href": "/work/linear-algebra/",
       "label": "Open the playground"
-    },
-    "msft": {
-      "href": "/work/msft/",
-      "label": "My internship at Microsoft"
     }
   }
 }

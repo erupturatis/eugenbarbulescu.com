@@ -13,9 +13,15 @@ const playground = fileURLToPath(new URL('../linear-algebra-playground/src/', im
 const SITE = (process.env.SITE_URL ?? (process.env.NODE_ENV === 'production'
   ? loadEnv('production', process.cwd(), 'SITE_URL').SITE_URL
   : undefined)) || undefined;
+const redirects = {
+  '/lab/': '/work/linear-algebra/',
+  '/work/msft/': '/work/#msft',
+  '/work/analog/': '/work/#analog',
+  '/work/navi/': '/work/#navi',
+};
 function includePage(url) {
   const { pathname } = new URL(url);
-  if (pathname === '/blog/' || pathname === '/lab/' || pathname.startsWith('/story/')) return false;
+  if (pathname === '/blog/' || pathname in redirects || pathname.startsWith('/story/')) return false;
   // Astro writes the HTML before the sitemap. Follow each article's indexing flag.
   if (pathname.startsWith('/blog/')) {
     const file = new URL(`./dist${pathname}index.html`, import.meta.url);
@@ -39,7 +45,7 @@ export default defineConfig({
     }],
   },
   trailingSlash: 'always',
-  redirects: { '/lab/': '/work/linear-algebra/' },
+  redirects,
   build: { format: 'directory' },
   integrations: search ? [react(), search.integration, sitemap({ filter: includePage, serialize: search.serialize })] : [react()],
 });

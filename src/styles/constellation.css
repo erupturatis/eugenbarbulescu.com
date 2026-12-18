@@ -6,13 +6,14 @@ body[data-page=home] #app {
   text-align:center;
 }
 .star-map {
-  position:relative;isolation:isolate;
+  position:relative;isolation:isolate;container-type:inline-size;
   max-width:1240px;margin:var(--horizon) auto 0;
   text-align:left;overflow-anchor:none;
 }
 .threads {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .threads path {fill:none;stroke-linecap:round;stroke-width:1.2;stroke-dasharray:6 7}
-.journey {stroke:#becdf494}
+.journey {stroke:#becdf494;transition:opacity .2s}
+.exploring:has(.linked) .journey {opacity:.25}
 .connections path {stroke:#b0c6ffcc;stroke-dasharray:2 6;stroke-width:1.15;stroke-dashoffset:2}
 .connections > g {transition:opacity .16s ease-out}
 @starting-style { .connections > g {opacity:0} }
@@ -20,10 +21,10 @@ body[data-page=home] #app {
 .node {
   position:absolute;left:0;top:0;width:0;height:0;
   --diam:6px;--colour:#d2dffc;--light:#bed0ff;
-  --label-max:min(246px,100vw - 72px);
+  --label-max:min(246px,25cqw);
 }
 .node.chapter {--diam:12px;--colour:#f4f7ff;--light:#e2ebff}
-.node.insight {--colour:#9db6ff;--light:#89a7ff}
+.node.insight {--label-max:180px;--colour:#9db6ff;--light:#89a7ff}
 .point {
   position:absolute;top:-22px;left:-22px;display:grid;place-items:center;
   cursor:pointer;appearance:none;border:0;background:none;
@@ -65,6 +66,8 @@ body[data-page=home] #app {
   display:block;width:max-content;max-width:var(--label-max);
   cursor:pointer;text-wrap:balance;
 }
+.caption.center {text-align:center}
+.caption.center .more {left:50%;transform:translateX(-50%)}
 .caption.right {text-align:right}
 .caption.right label {margin-left:auto}
 .caption.right .more {left:auto;right:0}
@@ -81,6 +84,8 @@ body[data-page=home] #app {
 }
 /* Keep the title and date above the shadow cast by the details below. */
 .node.primary label {position:relative;z-index:1;color:white}
+.node.linked .caption {color:#c6cfe7}
+.node.linked.insight .caption {color:#acbef7}
 .node.primary.insight label {color:#c1d1ff}
 .caption small {display:block;font:360 11.5px/1.55 var(--mono);letter-spacing:.015em;color:#9daac7;margin-top:3px}
 .more {
@@ -94,13 +99,16 @@ body[data-page=home] #app {
 .more .star-link {display:inline-flex;align-items:center;min-height:42px;font-size:14px;color:#b1c6ff;text-wrap:balance}
 .more .star-link:hover {color:white;text-shadow:0 0 12px #9cbaffad}
 @media (max-width:820px) {
-  body[data-page=home] #star-pages {--horizon:clamp(153px,19svh,180px)}
+  body[data-page=home] #star-pages {--horizon:clamp(212px,26svh,246px)}
   .star-map {max-width:560px}
-  .node {--label-max:min(218px,100vw - 72px)}
-  /* Use the wider side of each chapter, leaving space for the star and the screen edge. */
-  .chapter {--label-max:min(218px,var(--caption-space) - 36px)}
+  /* Always leave room for the point, its halo and the outer gutter. */
+  .node {--label-max:min(218px,var(--caption-space) - 40px)}
+  .node:is([data-key=eeml],[data-key=seerc]) {--label-max:min(200px,40cqw)}
+  /* The two pairs below Hyperflux and College share the width. */
+  .node:is([data-key=olm],[data-key=olp]) {--label-max:min(180px,40cqw)}
+  .node.insight {--label-max:min(180px,40cqw,52cqw - 52px)}
   .chapter .point i {--diam:11px}
-  .node.chapter .caption {font-size:16px}
+  .node.chapter .caption {font-size:17px;font-weight:400}
 }
 @media (prefers-reduced-motion:no-preference) {
   #star-pages:has(.opening) .north {animation:sky-in .74s both}

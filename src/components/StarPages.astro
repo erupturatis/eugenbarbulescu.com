@@ -20,8 +20,7 @@ const homeJson = {
 const aboutJson = {
   '@context': 'https://schema.org', '@type': 'ProfilePage', isPartOf: { '@id': site + '#website' }, url: new URL('/about/', site).href,
   mainEntity: { ...author(site), alternateName: SITE.name, jobTitle: SITE.role,
-    description: 'Founding engineer at a stealth startup, doing research on pruning neural networks.',
-    image: new URL('/images/eugen.webp', site).href, email: 'mailto:' + SITE.email, sameAs: Object.values(SITE.profiles) },
+    email: 'mailto:' + SITE.email, sameAs: Object.values(SITE.profiles) },
 };
 const views = {
   home: {
@@ -30,7 +29,8 @@ const views = {
     label: 'North Star — About me',
   },
   about: {
-    path: '/about/', title: `About · ${SITE.fullName}`, description: 'How I went from programming olympiads to building two startups, and why I’m curious about how small a neural network can get.',
+    path: '/about/', title: `About · ${SITE.fullName}`,
+    description: `How building startups got ${SITE.fullName} thinking about emergence, human relationships and what makes something meaningful.`,
     ogType: 'profile', jsonld: aboutJson,
     label: 'North Star — Back to home',
   },

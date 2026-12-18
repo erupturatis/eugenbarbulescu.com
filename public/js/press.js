@@ -39,7 +39,8 @@
 
     // Shrink the artwork while keeping the full touch target in place.
     const star = control.querySelector('.beacon');
-    const point = control.matches('.point') && control.querySelector('i');
+    // Keep the text still when a touch lands on a star's label.
+    const point = control.closest('.node')?.querySelector('.point i');
     press.star = star || point;
     const row = control.matches('#work h3 a') && control.closest('article');
     const face = press.star || row || control;

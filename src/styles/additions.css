@@ -188,7 +188,7 @@ body[data-page=about] .north .mist {opacity:.5;top:-58px}
   ::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
 }
 /* The centre stays opaque, with the night sky fading in at the edges. */
-.profile .essay, .profile .aim, #sitefoot .sf-base, #pages :is(#work,.reading) {
+.profile :is(.aim,.essay), #sitefoot .sf-base, #pages :is(#work,.reading) {
   background:var(--night);
   box-shadow:0 0 32px 12px var(--night);
 }
@@ -196,24 +196,23 @@ body[data-page=about] .north .mist {opacity:.5;top:-58px}
   content:"";position:absolute;inset:86px 0 -4px;z-index:-2;pointer-events:none;
   background:var(--night);box-shadow:0 0 16px 6px var(--night);
 }
-body[data-page=about] .north {padding-bottom:22px}
-body[data-page=about] .north::before {bottom:22px}
+body[data-page=about] {display:flex;flex-direction:column;min-height:100svh}
+body[data-page=about] #star-pages {flex:1}
 .profile {
-  max-width:620px;width:calc(100% - 2 * var(--inset));margin:-8px auto 0;
+  max-width:620px;width:calc(100% - 2 * var(--inset));margin:auto;
   color:var(--soft);font-size:var(--reading-size);font-weight:360;line-height:1.75;
+}
+.profile::before {
+  content:"";display:block;width:1px;height:clamp(72px,13svh,148px);margin:16px auto 20px;
+  background:repeating-linear-gradient(#becdf494 0 6px,transparent 6px 13px);
 }
 .profile p {margin:0;text-wrap:pretty}
 .profile .aim {
   max-width:540px;margin-inline:auto;text-align:center;text-wrap:balance;
   color:var(--ink);font-size:clamp(19px,2vw,22px);line-height:1.52;letter-spacing:-.015em;
 }
-.profile .essay {display:flow-root;margin-top:clamp(42px,7svh,76px)}
-.profile .portrait {
-  float:left;width:calc(100% / 3);height:auto;margin:4px clamp(14px,3vw,22px) 14px 0;
-  border-radius:50%;object-fit:cover;shape-outside:circle(50%) border-box;shape-margin:18px;
-  box-shadow:0 0 0 1px #afc4ff55,0 0 32px #91adff20;
-}
-.profile .essay p + p {margin-top:1.15em}
+.profile p + p {margin-top:1.15em}
+.profile .essay {margin-top:clamp(36px,6svh,56px)}
 .profile p a,.reading p a {color:#b6caff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6277ae}
 @media (hover:hover) {
   .profile p a:hover,.reading p a:hover {color:white}

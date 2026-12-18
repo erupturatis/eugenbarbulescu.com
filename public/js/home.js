@@ -19,7 +19,7 @@
     hole.setAttribute('rx',6);
     const detailHole = holes.appendChild(hole.cloneNode());
     return {
-      el,key,hole,detailHole,position:el.dataset.pos.split(',').map(Number),
+      el,key,hole,detailHole,halo:svg('circle',holes),position:el.dataset.pos.split(',').map(Number),
       main:el.classList.contains('chapter'),
       button:el.querySelector('button'), caption:el.querySelector('.caption'),
       title:el.querySelector('label'), more:el.querySelector('.more'),
@@ -57,16 +57,20 @@
       if (s.base !== base || s.baseX !== baseX || s.w !== w || s.h !== h ||
           s.moreW !== moreW || s.fullH !== fullH) settled = false;
       Object.assign(s,{baseX,base,w,h,moreW,fullW:Math.max(w,moreW),fullH});
-      s.depth = depth * (narrow.matches ? .84 : 1.45);
+      s.travel = calm.matches ? 0 : depth * (narrow.matches ? .7 : 1);
     }
     height = chapters.at(-1).base + 150;
     map.style.height = height+'px';
-    for (const s of stars) s.el.style.setProperty('--delay',clamp(.36+s.base/1050,.1,1.3)+'s');
+    for (const s of stars) {
+      s.el.style.setProperty('--delay',clamp(.36+s.base/1050,.1,1.3)+'s');
+      placeCaption(s);
+    }
     schedule();
   }
 
   function illuminate(next) {
     if (next === focus) return;
+    if (next) stopOpening();
     focus = next;
     settled = false;
     if (branch) {
@@ -104,48 +108,75 @@
     [.34,.15,.17,.29], [.02,.22,.38,.16], [.38,.16,.02,.22],
     [.04,.34,.24,.31], [.29,.25,.29,-.18], [.18,-.16,.22,.28],
     [.03,.43,.42,.18], [.42,.18,.03,.43], [.07,.43,.24,.36],
-    [-.025,.32,.5,.22], [-.06,.32,.28,.42], [.28,.42,-.06,.32]
+    [-.025,.32,.5,.22], [-.06,.32,.28,.42], [.28,.42,-.06,.32],
+    [.53,.56,.4,.32], [.4,.32,.53,.56], [.32,.58,.35,.55],
+    [.12,.06,.65,.38], [.65,.38,.12,.06], [.38,.1,.4,.02],
+    [.34,.04,.48,.12], [.16,.24,.14,.01], [.14,.01,.16,.24],
+    [.15,.28,.45,.06], [.38,.64,.48,.36], [.4,.02,.4,.16],
+    [.08,.32,.6,.18], [.09,.26,.56,.14], [.04,.21,.6,.1],
+    [.24,.46,.24,.46], [.08,.5,.5,.1], [.5,.1,.08,.5],
+    [.16,.42,.25,.24], [.04,.38,.28,.2]
   ];
+  // Long threads can also pass down either margin, with a continuous
+  // vertical tangent where the two curves meet.
+  const longShapes = [...shapes, 'margin'];
   // Choose a bend during layout, then follow both stars without switching
   // to a different bend in the middle of a scroll or fade.
-  function handles(a,b,[u,v,w,z],sign) {
+  function curves(a,b,shape,sign) {
     const dx = b.x-a.x, dy = b.y-a.y;
+    if (shape==='margin') {
+      const x = sign<0 ? 8 : width-8, y = a.y+dy/2;
+      const turn = Math.sign(dy)*Math.min(Math.abs(dy)*.18,135);
+      return [
+        [a,{x,y:a.y+turn*.35},{x,y:a.y+turn},{x,y}],
+        [{x,y},{x,y:b.y-turn},{x,y:b.y-turn*.35},b]
+      ];
+    }
+    const [u,v,w,z] = shape;
     const scale = sign*Math.min(1,520/Math.hypot(dx,dy));
-    return {
-      x1:a.x+dx*u-dy*v*scale, y1:a.y+dy*u+dx*v*scale,
-      x2:b.x-dx*w-dy*z*scale, y2:b.y-dy*w+dx*z*scale
-    };
+    return [[a,
+      {x:a.x+dx*u-dy*v*scale, y:a.y+dy*u+dx*v*scale},
+      {x:b.x-dx*w-dy*z*scale, y:b.y-dy*w+dx*z*scale},b]];
   }
   function trace({source:a,arcs}) {
     for (const {target:b,line,shape,sign} of arcs) {
       if (!shape) continue;
-      const {x1,y1,x2,y2} = handles(a,b,shape,sign);
-      attr(line,'d',`M${a.x} ${a.y} C${x1} ${y1} ${x2} ${y2} ${b.x} ${b.y}`);
+      let d = `M${a.x} ${a.y}`;
+      for (const [,u,v,end] of curves(a,b,shape,sign)) {
+        d += ` C${u.x} ${u.y} ${v.x} ${v.y} ${end.x} ${end.y}`;
+      }
+      attr(line,'d',d);
     }
   }
   function route(a,arc,placed) {
     const b = arc.target, dx = b.x-a.x, dy = b.y-a.y;
     const length = Math.hypot(dx,dy);
-    const steps = clamp(Math.ceil(length/8),16,96);
+    const steps = clamp(Math.ceil(length/6),16,220);
     let best;
-    for (const shape of shapes) for (const sign of [-1,1]) {
-      const [,v,,z] = shape;
-      const {x1,y1,x2,y2} = handles(a,b,shape,sign);
+    const options = narrow.matches && Math.abs(dy)>390 ? longShapes : shapes;
+    for (const shape of options) for (const sign of [-1,1]) {
+      const parts = curves(a,b,shape,sign);
       const points = [];
-      let cost = 18*(Math.abs(v)+Math.abs(z));
+      let cost = shape==='margin' ? 45 : 18*(Math.abs(shape[1])+Math.abs(shape[3]));
       for (let i=1;i<steps;i++) {
-        const t = i/steps, q = 1-t;
-        const x = q**3*a.x + 3*q*t*(q*x1+t*x2) + t**3*b.x;
-        const y = q**3*a.y + 3*q*t*(q*y1+t*y2) + t**3*b.y;
-        if (x<6 || x>width-6 || y < -135) cost += 50;
+        const progress = i/steps*parts.length, part = Math.floor(progress);
+        const [start,u,v,end] = parts[part];
+        const t = progress-part, q = 1-t;
+        const x = q**3*start.x + 3*q*t*(q*u.x+t*v.x) + t**3*end.x;
+        const y = q**3*start.y + 3*q*t*(q*u.y+t*v.y) + t**3*end.y;
+        if (x<6 || x>width-6 || y < (narrow.matches ? -195 : -135)) cost += 50;
         for (const r of textBounds) {
-          if (x>r.x-10 && x<r.x+r.w+10 && y>r.y-7 && y<r.y+r.h+7) cost += 18;
+          if (x>r.x-10 && x<r.x+r.w+10 && y>r.y-7 && y<r.y+r.h+7) cost += 120;
+        }
+        // A thread passing through a third point suggests a false connection.
+        for (const dot of stars) {
+          if (dot!==a && dot!==b && (dot.x-x)**2+(dot.y-y)**2<18**2) cost+=4;
         }
         // Penalize crossings and nearly parallel lines sharing a long stem.
         if ((x-a.x)**2+(y-a.y)**2 > 18**2) {
           for (const p of placed) {
             const d2 = (p.x-x)**2+(p.y-y)**2;
-            if (d2 < 15**2) cost += p.spine ? .15 : d2<7**2 ? 10 : 2;
+            if (d2 < 15**2) cost += p.spine ? .15 : d2<7**2 ? 4 : 1;
           }
         }
         if (best && cost >= best.cost) break;
@@ -159,7 +190,8 @@
   }
   function draw() {
     let last = chapters[0], d = 'M'+last.x+' '+last.y;
-    attr(future,'d','M'+(width*.5)+' -112 Q'+last.x+' -56 '+last.x+' '+last.y);
+    const start = narrow.matches ? -180 : -112;
+    attr(future,'d',`M${width*.5} ${start} Q${last.x} -56 ${last.x} ${last.y}`);
     const spine = [];
     for (const s of chapters.slice(1)) {
       const mid = (last.y+s.y)/2;
@@ -182,80 +214,40 @@
     for (const previous of fading) trace(previous);
   }
 
-  // Fit the text around real stars. Prefer the side facing away from the
-  // trail. Reject a neighboring label before allowing two labels to collide.
-  const occupied = [], textBounds = [];
+  // Mask the main trail behind text, including during parallax.
+  const textBounds = [];
   function maskText(hole,x,y,w,h) {
     textBounds.push({x,y,w,h});
     attr(hole,'x',x-8); attr(hole,'y',y-4);
     attr(hole,'width',w+16); attr(hole,'height',h+8);
   }
-  function touches(box, dot) {
-    return dot.x > box.x-23 && dot.x < box.x+box.w+23 &&
-           dot.y > box.y-23 && dot.y < box.y+box.h+23;
+  // Position the whole caption during measurement, even when only the title
+  // is visible. Hover, focus and selection change opacity and masks only.
+  function placeCaption(s) {
+    const side = narrow.matches ? s.el.dataset.mobile : s.el.dataset.desktop;
+    const gap = 24;
+    let dx, dy;
+    if (side === 'below') {
+      const center = clamp(s.baseX,16+s.fullW/2,width-16-s.fullW/2);
+      dx = center-s.baseX-s.w/2;
+      dy = gap;
+      s.detailX = center-s.baseX-s.moreW/2;
+    } else {
+      dx = side === 'left' ? -gap-s.w : gap;
+      dy = -11;
+      s.detailX = side === 'left' ? -gap-s.moreW : gap;
+    }
+    s.titleX = dx;
+    s.titleY = dy;
+    s.caption.classList.toggle('right',side==='left');
+    s.caption.classList.toggle('center',side==='below');
+    s.caption.style.transform = 'translate('+dx+'px,'+dy+'px)';
   }
-  function placement(s,w,h,full) {
-    // Keep an open description on the same side as its star drifts.
-    if (full && settled) return s.placement;
-    const side = narrow.matches ? s.x > width*.5 :
-      s.main ? ['grad','msft','navi'].includes(s.key) : s.x > width*.5;
-    const candidates = [];
-    const away = focus && !full && !s.main ? s.x < focus.x : side;
-    for (const right of [away,!away]) {
-      const x = right ? s.x-23-w : s.x+23;
-      if (x>=10 && x+w<=width-10) {
-        candidates.push({x,y:s.y-11,right});
-        if (full && s.main) break;
-      }
-    }
-    const x = clamp(side ? s.x-w : s.x,12,width-w-12);
-    const screen = scrollY-top;
-    const fits = y => y >= screen+68 && y+h <= screen+innerHeight-16;
-    if (!full || !s.main || !candidates.length || !fits(s.y-11)) {
-      candidates.push({x,y:s.y+24,right:side},{x,y:s.y-24-h,right:side});
-      const centered = clamp(s.x-w/2,12,width-w-12);
-      candidates.push({x:centered,y:s.y+26,right:side},{x:centered,y:s.y-26-h,right:side});
-    }
-    let best, score = Infinity;
-    // Keep satellite captions out of the direct line to their neighbors.
-    const peers = !s.main && focus ? (full ? s.neighbors : [focus]) : [];
-    for (const c of candidates) {
-      const {x,y} = c;
-      const overlaps = r => x < r.x+r.w+9 && x+w+9 > r.x && y < r.y+r.h+6 && y+h+6 > r.y;
-      const box = {x,y,w,h};
-      let cost = occupied.some(overlaps) || y < -129 || y+h > height+12 ? 100 : 0;
-      // Try above a low star instead of scrolling the page to reveal its text.
-      if (full && !fits(y)) cost += 30;
-      for (const other of stars) {
-        if (other !== s && touches(box,other)) cost += other.main ? 5 : 1;
-      }
-      if (peers.some(peer => {
-        const dx = peer.x-s.x, dy = peer.y-s.y;
-        const t = Math.min(1,36/Math.hypot(dx,dy));
-        return Math.abs(s.x+dx*t-x-w/2)<w/2+8 && Math.abs(s.y+dy*t-y-h/2)<h/2+8;
-      })) cost += .5;
-      if (cost < score) {best = c; score = cost;}
-      if (!score) break;
-    }
-    if (score >= 1 && !full) return;
-    return {dx:best.x-s.x,dy:best.y-s.y,right:best.right};
-  }
-  function show(s, alpha, full = false) {
-    const w = full ? s.fullW : s.w, h = full ? s.fullH : s.h;
-    const pos = placement(s,w,h,full);
-    if (!pos) return;
-    if (full) s.placement = pos;
-    const {right} = pos;
-    const left = s.x+pos.dx, y = s.y+pos.dy;
-    const dx = pos.dx + (right ? w-s.w : 0);
-    s.caption.classList.toggle('right',right);
-    s.caption.style.transform = 'translate('+dx+'px,'+pos.dy+'px)';
+  function show(s, alpha) {
+    s.visible = true;
     s.caption.style.setProperty('--visibility',alpha.toFixed(2));
-    s.label = {x:left,y,w,h};
-    occupied.push(s.label);
-    // Keep the empty space beside a short title open for the lines.
-    maskText(s.hole,s.x+dx,y,s.w,s.h);
-    if (full && h>s.h) maskText(s.detailHole,right ? left+w-s.moreW : left,y+s.h,s.moreW,h-s.h);
+    maskText(s.hole,s.x+s.titleX,s.y+s.titleY,s.w,s.h);
+    if (s===focus) maskText(s.detailHole,s.x+s.detailX,s.y+s.titleY+s.h,s.moreW,s.fullH-s.h);
     else attr(s.detailHole,'width',0);
   }
   function paint() {
@@ -267,15 +259,19 @@
     const falloff = Math.max(320,innerHeight*.45);
     for (const s of stars) {
       // Only scrolling moves a star. Captions and connections follow it.
-      const drift = calm.matches ? 0 : s.depth*Math.tanh((center-s.base)/falloff);
+      const drift = s.travel*Math.tanh((center-s.base)/falloff);
       s.y = Math.round((s.base+drift)*10)/10;
       s.x = s.baseX;
-      s.label = null;
+      s.visible = false;
+      // Stop each thread at the ring so the star stays clear at a junction.
+      attr(s.halo,'cx',s.x);
+      attr(s.halo,'cy',s.y);
+      attr(s.halo,'r',s===focus ? 17 : focus?.neighbors.includes(s) ? 12 : 7);
     }
-    occupied.length = textBounds.length = 0;
-    if (focus) show(focus,1,true);
+    textBounds.length = 0;
+    if (focus) show(focus,1);
     if (focus) for (const n of focus.neighbors) show(n,.96);
-    if (hover && hover !== focus && !hover.label) show(hover,.95);
+    if (hover && hover !== focus && !hover.visible) show(hover,.95);
     let near = null, distance = 105;
     if (pointer && !focus) for (const s of stars) {
       if (s.main) continue;
@@ -284,7 +280,7 @@
     }
     if (near) show(near,clamp((105-distance)/60,0,1));
     for (const s of chapters) {
-      if (s.label) continue;
+      if (s.visible) continue;
       const p = (s.y-screen)/innerHeight;
       const fade = clamp(Math.min((p-.11)/.17,(1-p)/.2),0,1);
       const wake = s === chapters[0] ? 1 : clamp((scrollY-12-s.base*.12)/130,0,1);
@@ -295,9 +291,9 @@
     settled = true;
     for (const s of stars) {
       s.el.style.transform = 'translate('+s.x+'px,'+s.y+'px)';
-      s.el.classList.toggle('visible',!!s.label);
+      s.el.classList.toggle('visible',s.visible);
       s.el.classList.toggle('near',s===near);
-      if (!s.label) {
+      if (!s.visible) {
         attr(s.hole,'width',0);
         attr(s.detailHole,'width',0);
       }
@@ -466,11 +462,14 @@
   new ResizeObserver(measure).observe(map);
   document.fonts.ready.then(measure);
   addEventListener('resize',measure);
-  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('scroll',() => {
+    if (app.classList.contains('opening')) stopOpening();
+    schedule();
+  },{passive:true});
   calm.addEventListener('change',() => {
     if (calm.matches) stopOpening();
     settled = false;
-    schedule();
+    measure();
   });
   addEventListener('hashchange',restore);
   function revealSky() {

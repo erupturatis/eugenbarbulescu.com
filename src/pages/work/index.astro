@@ -31,7 +31,7 @@ const jsonld = {
         <section>
           <h2 class="eyebrow">{title}</h2>
           {entries.map(p => (
-            <article class:list={['hl', {job:p.when}]}>
+            <article id={p.key} class:list={['hl', {job:p.when}]}>
               {p.when && <div class="date mono">{p.when}</div>}
               {p.key === 'playground' && (
                 <svg viewBox="0 0 120 72" aria-hidden="true">
