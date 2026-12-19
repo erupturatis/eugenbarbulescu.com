@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 import react from '@astrojs/react';
@@ -9,6 +9,9 @@ import { searchBuild } from './scripts/search-build.mjs';
 
 // The website consumes the package entry. Only development needs the source path for watching.
 const playground = fileURLToPath(new URL('../linear-algebra-playground/src/', import.meta.url));
+if (!existsSync(playground)) {
+  throw new Error('Clone linear-algebra-playground beside this repository, then follow “Run it on your computer” in README.md.');
+}
 // Setting SITE_URL='' explicitly produces a non-indexable preview build.
 const SITE = (process.env.SITE_URL ?? (process.env.NODE_ENV === 'production'
   ? loadEnv('production', process.cwd(), 'SITE_URL').SITE_URL

@@ -1,7 +1,7 @@
 name: Website
 on:
   push:
-    branches: [main]
+    branches: [main, 'integration/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,33 +11,43 @@ on:
 permissions:
   contents: read
 
+# Serialize releases, including hourly polls. Never interrupt a Worker upload.
 concurrency:
   group: website-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+  cancel-in-progress: false
+
+env:
+  LAB_REPO: ${{ vars.PLAYGROUND_REPOSITORY || format('{0}/linear-algebra-playground', github.repository_owner) }}
 
 jobs:
-  playground:
-    if: github.event_name == 'schedule'
+  revisions:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
-      changed: ${{ steps.compare.outputs.changed }}
+      lab: ${{ steps.resolve.outputs.lab }}
+      changed: ${{ steps.resolve.outputs.changed }}
     steps:
-      - name: Compare live playground revision to GitHub
-        id: compare
+      - name: Select a fixed playground commit
+        id: resolve
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ vars.PLAYGROUND_REPOSITORY || format('{0}/linear-algebra-playground', github.repository_owner) }}
-          REF: ${{ vars.PLAYGROUND_REF || 'main' }}
+          GH_TOKEN: ${{ secrets.PLAYGROUND_READ_TOKEN || github.token }}
         run: |
-          latest=$(gh api "repos/$REPO/commits/$REF" --jq .sha)
-          live=$(curl --fail --silent --show-error --retry 2 https://eugenbarbulescu.com/playground-version.txt)
-          if [ "$latest" != "$live" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          branch=main
+          if [[ "$GITHUB_REF" == refs/heads/integration/* ]]; then branch="$GITHUB_REF_NAME"; fi
+          lab=$(gh api "repos/$LAB_REPO/git/ref/heads/$branch" --jq .object.sha)
+          [[ "$lab" =~ ^[0-9a-f]{40}$ ]]
+          echo "lab=$lab" >> "$GITHUB_OUTPUT"
+          echo "Website $GITHUB_SHA / playground $lab"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            live=https://eugenbarbulescu.com
+            if [[ "$(curl -fsS --retry 2 "$live/playground-version.txt")" == "$lab" &&
+                  "$(curl -fsS --retry 2 "$live/website-version.txt")" == "$GITHUB_SHA" ]]; then exit 0; fi
           fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
   site:
-    needs: playground
-    if: "!cancelled() && (github.event_name != 'schedule' || needs.playground.outputs.changed == 'true')"
+    needs: revisions
+    if: needs.revisions.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     defaults:
@@ -54,8 +64,8 @@ jobs:
       - name: Check out the playground package
         uses: actions/checkout@v6
         with:
-          repository: ${{ vars.PLAYGROUND_REPOSITORY || format('{0}/linear-algebra-playground', github.repository_owner) }}
-          ref: ${{ vars.PLAYGROUND_REF || 'main' }}
+          repository: ${{ env.LAB_REPO }}
+          ref: ${{ needs.revisions.outputs.lab }}
           token: ${{ secrets.PLAYGROUND_READ_TOKEN || github.token }}
           path: linear-algebra-playground
           persist-credentials: false
@@ -73,12 +83,39 @@ jobs:
       - name: Test, type-check and build
         run: |
           npm test
-          npm run check:lab
+          npm run build --prefix ../linear-algebra-playground
           npm run build
+          git rev-parse HEAD > dist/website-version.txt
           git -C ../linear-algebra-playground rev-parse HEAD > dist/playground-version.txt
+          test "$(cat dist/website-version.txt)" = "$GITHUB_SHA"
+          test "$(cat dist/playground-version.txt)" = "${{ needs.revisions.outputs.lab }}"
           npm run check:site
           node scripts/check-counts.mjs
           npx --no-install wrangler deploy --dry-run
+      - name: Check the standalone build
+        timeout-minutes: 5
+        run: |
+          cd ../linear-algebra-playground
+          python3 -m http.server 5173 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --fail --retry 5 --retry-connrefused --silent --show-error http://127.0.0.1:5173/ -o /dev/null
+          for suite in orbit linked-plots handles; do node "tests/$suite-browser.mjs"; done
+      - name: Check the embedded playground in Chromium
+        # The plane check needs the development hook. Release 4397 before serving dist.
+        timeout-minutes: 5
+        run: |
+          lab=../linear-algebra-playground
+          "$lab/node_modules/.bin/playwright-core" install --with-deps --only-shell chromium
+          node_modules/.bin/astro dev --host 127.0.0.1 --port 4397 --ignore-lock &
+          server=$!
+          trap 'kill "$server"; wait "$server" || true' EXIT
+          curl --fail --retry 5 --retry-connrefused --silent --show-error http://127.0.0.1:4397/work/linear-algebra/ -o /dev/null
+          status=0
+          for suite in layout plane rowSpan vector-span lessons; do
+            node "$lab/tests/$suite-browser.mjs" || { echo "::error::$suite browser check failed"; status=1; }
+          done
+          exit "$status"
       - name: Check constellation motion and labels in Chrome
         run: |
           python3 -m http.server 4397 --bind 127.0.0.1 --directory dist &
@@ -86,8 +123,23 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --fail --retry 5 --retry-connrefused --silent --show-error http://127.0.0.1:4397/ -o /dev/null
           node scripts/check-constellation.mjs
-      - name: Publish the checked files to Cloudflare
+          node ../linear-algebra-playground/tests/lessons-browser.mjs
+      - name: Skip a superseded pair
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: current
+        env:
+          GH_TOKEN: ${{ secrets.PLAYGROUND_READ_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          site=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          lab=$(gh api "repos/$LAB_REPO/git/ref/heads/main" --jq .object.sha)
+          if [[ "$site" == "$(cat dist/website-version.txt)" && "$lab" == "$(cat dist/playground-version.txt)" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer commit is waiting. Leave the live site in place."
+          fi
+      - name: Publish the checked files to Cloudflare
+        if: steps.current.outputs.publish == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -97,3 +149,17 @@ jobs:
             exit 1
           fi
           npx --no-install wrangler deploy
+
+      - name: Confirm both live revisions
+        if: steps.current.outputs.publish == 'true'
+        run: |
+          for attempt in {1..12}; do
+            ok=yes
+            for file in website-version.txt playground-version.txt; do
+              curl -fsS "https://eugenbarbulescu.com/$file?run=$GITHUB_RUN_ID-$attempt" | cmp - "dist/$file" || ok=no
+            done
+            if [[ "$ok" == yes ]]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::Cloudflare did not serve the tested pair. Check Worker versions before retrying."
+          exit 1

@@ -49,13 +49,15 @@ export async function dashboard(request, env, url) {
     SELECT page, event, SUM(total) AS clicks FROM daily
     WHERE day >= ? AND event != 'view' GROUP BY page, event
   `).bind(start).all();
+  const activity = Object.fromEntries(results.filter(r => r.page === 'playground' &&
+    ['interact', 'copy'].includes(r.event)).map(r => [r.event,r.clicks]));
   const rows = results.filter(r => Object.hasOwn(clickLabels,r.event) && Object.hasOwn(pages,r.page));
-  return new Response(render(rows, selected, days, now), {
+  return new Response(render(rows, selected, days, now, activity), {
     headers:{...headers, 'Content-Type':'text/html; charset=utf-8'}
   });
 }
 
-function render(rows, selected, days, now) {
+function render(rows, selected, days, now, activity) {
   const url = (key, period=days) => `?days=${period}&amp;page=${key}`;
   const filter = (items, active, href) => Object.entries(items).map(([key,label]) =>
     `<a href="${href(key)}" ${active===key?'aria-current="true"':''}>${label}</a>`).join('');
@@ -99,6 +101,7 @@ footer{margin-top:19px}footer span:before{content:'';display:inline-block;width:
 <div class="line"><h1>Clicks</h1><nav aria-label="Period">${filter(periods,days,d=>url(selected,d))}</nav></div>
 <nav class="pages" aria-label="Page clicked from">${filter({all:'All pages',...pages},selected,key=>url(key))}</nav>
 <dl>${stat('Total clicks',linkCount+totals.button)}${stat('Link clicks',linkCount)}${stat('Button clicks',totals.button)}${stat('Links to playground',totals.to_playground)}</dl>
+${selected === 'all' || selected === 'playground' ? `<dl>${stat('Playground loads with interaction',activity.interact ?? 0)}${stat('Playground links copied',activity.copy ?? 0)}</dl>` : ''}
 <section><article><h2>Social links</h2>${chart(social.slice())}</article><article><h2>Other links</h2>${chart(otherLinks)}</article></section>
 <p>${linkCount+totals.button===0?'No clicks recorded for this selection. ':''}Filter by the page where the click happened. Each click counts, including repeats.</p>
 <footer><span>Updated ${time} UTC · Refreshes every minute</span>Older records cover social links only.</footer>

@@ -6,42 +6,56 @@ served from Cloudflare. Every page has its own address (`/about/`, `/work/hyper/
 
 ## Run it on your computer
 
-Use Node 24. Astro needs at least 22.23.4. The development dependencies include a project-local Node 24 binary for npm scripts.
+Use Node 24. Clone the [playground](https://github.com/erupturatis/linear-algebra-playground) as `../linear-algebra-playground` beside this checkout. The site needs both folders even for a static build. If the package cannot be resolved, check the folder name and rerun both installs from here.
 
 ```sh
 npm ci --prefix ../linear-algebra-playground
 npm ci
-npm run dev        # live preview at http://127.0.0.1:4397, updates as you edit
-npm run build      # makes the finished site in ./dist
-npm run preview    # serves ./dist to check the finished build
+npm run dev        # http://127.0.0.1:4397/
 ```
 
-## Linear algebra playground
-
-Keep this repository and `linear-algebra-playground` together under the same parent folder. The Work page links to [the playground](https://eugenbarbulescu.com/work/linear-algebra/). The site imports the package by name. npm links the sibling folder using the file dependency in package.json. Saving a change updates the preview. The Astro page supplies the Work link and the site theme.
-
-Open Matrix to type entries or change dimensions. Examples replaces the current matrix. Undo a change with Cmd/Ctrl+Z and redo with Cmd/Ctrl+Shift+Z. View switches the plots and math views. Press C to hide or show controls.
-
-Use `npm test` and `npm run check:lab` for the shared tests and type checks. Run `npm run build` here to check the full website. For the offline HTML file, run `npm run build` in the playground repository.
-
-**Local workspace.** The site build needs its sibling repository. Before deploying, arrange for both repositories to be present in the build environment. The local media folder does not belong in the site.
+Open [the local playground](http://127.0.0.1:4397/work/linear-algebra/) to test the complete experience. Use `npm run build` then `npm run preview` to inspect the static output in `dist/`.
 
 ## Where things are
 
-| You want to change… | Edit |
-|---|---|
-| Production origin | `.env.production` and the matching custom domain in `wrangler.jsonc` |
-| Name, role, email, profile links, default description | `src/data/site.js` |
-| Playground layout and behavior | `src/pages/work/linear-algebra.astro` and `../linear-algebra-playground/src/` |
-| Home: star titles, dates and hover descriptions | `src/data/sky.json` (shared by all widths and the About timeline) |
-| Home: star positions and lines | `src/components/Constellation.astro`, `public/js/home.js` and `src/styles/constellation.css` |
-| About page text | `src/components/AboutContent.astro` |
-| Work projects and case studies | `src/data/work.json` |
-| Unpublished drafts | `src/content/blog/*.md` — one file per post |
-| Footer | `src/components/Footer.astro` |
-| Legacy redirects (`/story/…`) | `src/pages/story/[key].astro` |
-| Colours, type, layout | `src/styles/site.css` and `src/styles/additions.css` |
-| Icons and link-preview image | `public/favicon.svg`, `public/*.png`, `src/pages/og.png.js` |
+| Task | Start here |
+| --- | --- |
+| Routes, navigation and shared metadata | [Pages](src/pages), [base layout](src/layouts/Base.astro), [SEO helpers](src/lib/seo.js), [navigation](public/js/site.js) and [footer](src/components/Footer.astro) |
+| Name, role, email and social profiles | [Site data](src/data/site.js) and [profile links](src/components/Profiles.astro) |
+| Playground embed, social buttons and article link | [Integration](#linear-algebra-playground) · [snapping rules and tests](https://github.com/erupturatis/linear-algebra-playground#snapping) |
+| Home stars and About timeline | [Shared data](src/data/sky.json), [constellation](src/components/Constellation.astro), [interaction and history](public/js/home.js), [layout](src/styles/constellation.css) and [About text](src/components/AboutContent.astro) |
+| Work, project pages and articles | [Projects](src/data/work.json), [project routes](src/lib/work.js), [Markdown rendering](src/lib/blog.js) and [draft policy](#writing-drafts) |
+| Typography, colours and previews | [Styles and fonts](src/styles), [icons](public), [site preview](src/pages/og.png.js) and [playground preview](src/pages/linear-algebra.png.js) |
+| Redirects, sitemap and canonical URLs | [Astro config](astro.config.mjs), [legacy stories](src/pages/story/%5Bkey%5D.astro), [search build](scripts/search-build.mjs) and [search checks](#search-checks) |
+| Traffic and dashboard | [Browser counters](public/js/count.js), [Worker](worker.js), [dashboard](analytics.js) and [privacy rules](#traffic-and-social-clicks) |
+| Production origin, caching and playground revision | `.env.production`, [Worker config](wrangler.jsonc), [headers](public/_headers) and [automatic deployments](#automatic-deployments) |
+| Development | [Agent setup](#local-agent-setup) and [verification](#verification) |
+
+## Linear algebra playground
+
+The [Astro page](src/pages/work/linear-algebra.astro) mounts the [React component](https://github.com/erupturatis/linear-algebra-playground#website-integration) in the browser. The [file dependency](package.json) links the adjacent source. [Astro](astro.config.mjs) watches it for edits. One website dev server is enough.
+
+The site supplies the theme, **Back to Work**, the homepage link, X and YouTube profiles and a GitHub link to the playground repository. Keep the introduction and article link outside the React island so they remain available without JavaScript. The playground owns [controls and gestures](https://github.com/erupturatis/linear-algebra-playground#controls) as well as [lessons and recording](https://github.com/erupturatis/linear-algebra-playground#record-the-website-playground). Keep local media out of the site.
+
+## Local agent setup
+
+Optional after cloning. From this repository, link both local starting folders to the [one skill](https://github.com/erupturatis/linear-algebra-playground/blob/main/.agents/skills/project-intent/SKILL.md) kept in the playground. These commands assume the sibling layout above. The website ignores its local link.
+
+```sh
+mkdir -p .agents/skills ../.agents/skills
+ln -s ../../../linear-algebra-playground/.agents/skills/project-intent .agents/skills/
+ln -s ../../linear-algebra-playground/.agents/skills/project-intent ../.agents/skills/
+```
+
+In fresh sessions from the parent and each repository, check that `project-intent` resolves to the same playground file. When starting from the parent, read the relevant repository’s `AGENTS.md` before editing. The website runs without the skill links.
+
+## Verification
+
+Run `npm test && npm run check:lab` for playground unit tests and types. Run `npm run build && npm run check:site` for the site and `node scripts/check-counts.mjs` for counter and dashboard changes.
+
+For integration changes, run the [embedded browser checks](https://github.com/erupturatis/linear-algebra-playground#browser-checks) against Astro dev. Stop it before serving `dist/` on 4397 for [the constellation check](scripts/check-constellation.mjs). The [workflow](.github/workflows/website.yml) requires both the standalone demo and embedded browser tests to pass before release.
+
+## Content
 
 ### Writing drafts
 
@@ -60,12 +74,11 @@ to the corresponding article when available or to the selected star.
 Run `npm run build && npm run check:site` before publishing. The same check runs before every deployment. It compares the sitemap with the build, verifies the structured data, titles, descriptions, internal links and canonical URLs, and rejects placeholder copy on indexable pages. The intentional unpublished article page stays out of search.
 
 - Astro renders redirect pages for static previews. `scripts/search-build.mjs` also emits Cloudflare `_redirects` for both URL spellings. Permanent moves use 301. The temporary blog index uses 302. Point each redirect directly at its final destination.
-- The playground explanation and article link live below the plots, outside the React island. Keep them there so that hydration preserves the links.
 - A build compares each public page’s text, links, metadata and playground bundle with the previous build. Unchanged pages retain their sitemap timestamps. Local builds use the previous `dist/sitemap-state.json`. GitHub Actions and `npm run deploy` read the deployed copy, which contains only public paths, hashes and UTC timestamps. The first release establishes the baseline.
 
 ## Deploy on Cloudflare
 
-The website and the playground are separate repositories. Cloudflare serves `dist/` as static assets. Only the counter endpoint needs a Worker script. The site does not need an Astro server adapter or a separate Cloudflare Git build. Keep the public production origin in `.env.production` and credentials in the dashboard or local Wrangler login. The development server keeps its noindex default. Run `SITE_URL='' npm run build` for a non-indexable preview. The production checker rejects such previews.
+The website and the playground are separate repositories. Cloudflare serves `dist/` as static assets. The Worker handles counters and the private dashboard. The site does not need an Astro server adapter or a separate Cloudflare Git build. Keep the public production origin in `.env.production` and credentials in the dashboard or local Wrangler login. The development server keeps its noindex default. Run `SITE_URL='' npm run build` for a non-indexable preview. The production checker rejects such previews.
 
 ### First deployment from your Mac
 
@@ -81,10 +94,13 @@ The deploy script builds the site, verifies metadata and internal links and publ
 
 ### Automatic deployments
 
-1. Put the playground on GitHub first, then the website. The [workflow](.github/workflows/website.yml) defaults to `linear-algebra-playground` under the website owner's account. Override with a GitHub Actions variable `PLAYGROUND_REPOSITORY` in `owner/repo` format. A private playground also needs the Actions secret `PLAYGROUND_READ_TOKEN` with read access to that repository's contents.
-2. Set `PLAYGROUND_REF` to a reviewed commit SHA or tag for reproducible releases. By default it uses the playground's main branch. Once per hour the website checks for a newer playground revision and deploys only if the commit changed. To publish immediately, use Actions → Website → Run workflow on main. A pinned revision stays fixed until you update the pin.
-3. Add the Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the website repository. Scope the token to the account and zone with Worker deploy and custom domain access. A missing credential fails the deployment.
-4. Pull requests run checks. Pushes to website main and manual runs on main also deploy. Do not enable a second deployment integration for the same Worker.
+The [website workflow](.github/workflows/website.yml) owns publication. A website push to main starts a build. An hourly job checks both deployed revisions for changes, including playground pushes. Use Actions → Website → Run workflow on main to check immediately. Keep any second Cloudflare Git build disabled.
+
+The workflow checks out the website commit and resolves the playground main branch to a commit before building. It checks the standalone demo, Astro embed and built site. If either branch moves during the checks, the run skips publication. Only a passing pair on main can deploy. Compare the live [website commit](https://eugenbarbulescu.com/website-version.txt) and [playground commit](https://eugenbarbulescu.com/playground-version.txt) with the workflow log. For a regression, restore the previous Worker version with its assets and revert the offending change on main before the next hourly run.
+
+For a coordinated change, push matching `integration/<name>` branches in the playground first and then the site. The website tests that pair without publishing. Pull requests also run without publishing.
+
+The playground defaults to the same owner's `linear-algebra-playground` repository. Override it with `PLAYGROUND_REPOSITORY` in `owner/repo` format. A private playground requires a read token in `PLAYGROUND_READ_TOKEN`. Production uses Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` scoped to the Worker and zone.
 
 ## Traffic and social clicks
 
@@ -95,7 +111,7 @@ SELECT source, event, SUM(total) AS total FROM daily
 WHERE day >= date('now','-29 days') GROUP BY source, event ORDER BY total DESC;
 ```
 
-A view counts a page load. Other events count outbound clicks. Use links such as
+A view counts a page load. On the playground, `interact` counts the first edit, plot manipulation, example or view selection per load. `copy` counts successful Share button copies. Platform events count outbound clicks. Use links such as
 `/work/linear-algebra/?utm_source=hn` with `hn`, `reddit`, `x`, `youtube`, `github` or `linkedin`.
 Attribution applies to the current document only. Later page loads can show up as internal.
 The counters do not measure unique people or follows. They respect Do Not Track and Global Privacy Control.
@@ -119,22 +135,13 @@ CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, source TEXT NOT NULL, page 
    [Rich Results Test](https://search.google.com/test/rich-results) and the link preview by
    pasting the URL into LinkedIn or iMessage.
 
-## What's what (for whoever works on the code)
-
-- `src/layouts/Base.astro` contains shared metadata, navigation, background sky and footer.
-- `public/js/site.js` controls the menu, sky and page transitions.
-- `public/js/home.js` draws connections and handles star selection, the Home/About switch and browser history.
-- `src/lib/work.js` and `src/lib/blog.js` prepare project data and render Markdown posts.
-- `public/_headers` — caching rules for Cloudflare.
-- Self-hosted Geist and Geist Mono in `public/fonts/` (Latin and Latin Extended).
-
 ## Private click dashboard
 
 Open https://eugenbarbulescu.com/analytics/ and sign in with the generated login.
 The Worker reads daily click totals directly from D1. Date ranges use UTC and
 include today. The page filter selects where the click occurred. The playground
 link metric counts links pointing there, while the Playground filter counts
-clicks within it. Buttons are grouped. Existing social totals carry over.
+clicks within it. Buttons are grouped. Playground interactions and successful link copies appear separately from click totals. A Share click counts as a button press even if the clipboard is unavailable. Existing social totals carry over.
 
 Only the verifier is stored in wrangler.jsonc. To rotate the login, generate a
 new cryptographically random 32-byte password encoded as base64url, store it

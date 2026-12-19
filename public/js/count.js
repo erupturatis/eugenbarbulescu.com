@@ -19,6 +19,10 @@
     fetch('/api/count?' + params, {method:'POST', credentials:'omit', referrerPolicy:'origin', keepalive:true}).catch(() => {});
   }
   count('view');
+  if (page() === 'playground') {
+    document.addEventListener('playground:interact', () => count('interact'), {once:true});
+    document.addEventListener('playground:copy', () => count('copy'));
+  }
   // Only send fixed labels. Never include a URL, a button's text or a user's input.
   const destinations = new Map([
     ['/','to_home'], ['/about/','to_about'], ['/work/','to_work'],

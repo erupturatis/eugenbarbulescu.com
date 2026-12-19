@@ -12,16 +12,22 @@ const sent = [];
 const listeners = {};
 const context = {
   URL, URLSearchParams, navigator: {},
-  location: new URL(origin + '/work/linear-algebra/?utm_source=hn&ignored=private'),
+  location: new URL(origin + '/work/linear-algebra/?utm_source=hn&ignored=private#v1=private'),
   document: { referrer:'https://example.org/private', addEventListener: (key, fn) => { listeners[key] = fn; } },
   fetch: async (path, init) => { sent.push([path, init]); },
 };
 const script = readFileSync('public/js/count.js', 'utf8');
 runInNewContext(script, context);
 listeners.click({isTrusted:true, button:0, target:{closest: () => new URL('https://x.com/Erupturatis_')}});
+listeners['playground:interact']();
+listeners['playground:copy']();
 context.navigator.globalPrivacyControl = true;
 runInNewContext(script, context);
-assert.equal(sent.length, 2);
+context.navigator.globalPrivacyControl = false;
+context.navigator.doNotTrack = '1';
+runInNewContext(script,context);
+delete context.navigator.doNotTrack;
+assert.equal(sent.length, 4);
 for (const [path, init] of sent) {
   assert.equal(init.credentials, 'omit');
   assert.equal(init.referrerPolicy, 'origin');
@@ -32,7 +38,7 @@ for (const [path, init] of sent) {
   for (let i=0;i<2;i++) assert.equal((await post(path)).status, 204);
 }
 assert.deepEqual(db.prepare('SELECT source,page,event,total FROM daily ORDER BY event').all().map(Object.values),
-  [['hn','playground','view',2],['hn','playground','x',2]]);
+  [['hn','playground','copy',2],['hn','playground','interact',2],['hn','playground','view',2],['hn','playground','x',2]]);
 console.log('Verified source filtering, privacy opt-out, click counting and aggregation.');
 
 // Exercise the same delegated listener on the Work page and the playground.
@@ -86,6 +92,9 @@ const result = await report('/analytics/?days=1',auth);
 assert.equal(result.status,200);
 assert.match(result.headers.get('Cache-Control'),/no-store/);
 const html = await result.text();
+assert.match(html,/Playground loads with interaction<\/dt><dd>14</);
+assert.match(html,/Playground links copied<\/dt><dd>2</);
+assert.doesNotMatch(await (await report('/analytics/?page=work',auth)).text(), /Playground links copied/);
 assert.match(html,/Total clicks<\/dt><dd>7</);
 assert.match(html,/Links to playground<\/dt><dd>1</);
 assert.match(await (await report('/analytics/?page=playground',auth)).text(),/Total clicks<\/dt><dd>3</);

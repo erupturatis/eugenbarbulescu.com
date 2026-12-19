@@ -6,6 +6,14 @@ import { SITE } from '../../data/site.js';
 
 const title = 'Interactive Linear Algebra Playground';
 const description = 'Visualize matrix-vector multiplication in 2D and 3D. Drag rows and columns to explore dot products, basis vectors and the four fundamental subspaces.';
+const credit = {
+  name: SITE.fullName, home: '/',
+  links: [
+    { platform: 'X', label: 'Project updates on X', href: SITE.profiles.X },
+    { platform: 'YouTube', label: 'Visualizations on YouTube', href: SITE.profiles.YouTube },
+    { platform: 'GitHub', label: 'Playground source on GitHub', href: 'https://github.com/erupturatis/linear-algebra-playground' },
+  ] as const,
+};
 const site = Astro.site ?? Astro.url;
 const jsonld = {
   '@context': 'https://schema.org',
@@ -25,7 +33,7 @@ const jsonld = {
   image="/linear-algebra.png" imageAlt="Linear Algebra Playground. A square grid transformed into a slanted grid.">
   <div id="pages">
     <h1 class="sr-only">{title}</h1>
-    <MatrixPlayground client:only="react" backHref="/work/" />
+    <MatrixPlayground client:only="react" backHref="/work/" credit={credit} />
     <!-- The plots own the first viewport. This section survives hydration and works without JS. -->
     <section class="page wrap reading" aria-labelledby="matrix-guide">
       <h2 id="matrix-guide">Explore the geometry of a matrix</h2>
@@ -44,4 +52,9 @@ const jsonld = {
   }
   :global(html:fullscreen) section,
   #pages:has(:global([data-fullscreen="true"])) section { display: none; }
+</style>
+
+<style is:global>
+  /* Astro's development overlay otherwise blocks the playground's bottom controls. */
+  body[data-page="lab"] astro-dev-toolbar { display: none !important; }
 </style>
