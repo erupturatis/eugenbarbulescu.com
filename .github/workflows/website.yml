@@ -92,6 +92,8 @@ jobs:
           npm run check:site
           node scripts/check-counts.mjs
           npx --no-install wrangler deploy --dry-run
+      - name: Install Chromium for the lesson and layout checks
+        run: ../linear-algebra-playground/node_modules/.bin/playwright-core install --with-deps --only-shell chromium
       - name: Check the standalone build
         timeout-minutes: 5
         run: |
@@ -101,12 +103,12 @@ jobs:
           trap 'kill "$server" || true' EXIT
           curl --fail --retry 5 --retry-connrefused --silent --show-error http://127.0.0.1:5173/ -o /dev/null
           for suite in orbit linked-plots handles; do node "tests/$suite-browser.mjs"; done
+          URL=http://127.0.0.1:5173/ node tests/lessons-browser.mjs
       - name: Check the embedded playground in Chromium
         # The plane check needs the development hook. Release 4397 before serving dist.
         timeout-minutes: 5
         run: |
           lab=../linear-algebra-playground
-          "$lab/node_modules/.bin/playwright-core" install --with-deps --only-shell chromium
           node_modules/.bin/astro dev --host 127.0.0.1 --port 4397 --ignore-lock &
           server=$!
           trap 'kill "$server"; wait "$server" || true' EXIT
