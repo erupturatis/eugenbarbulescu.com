@@ -78,12 +78,11 @@ body[data-page=home] #app {
 .node.chapter .caption {font-size:clamp(16px,1.22vw,18px);font-weight:370;letter-spacing:-.012em}
 .node.insight .caption {color:#b4c7ff}
 .node.primary {z-index:3}
-.primary .caption,.primary .more {
-  background:var(--night);border-radius:4px;
-  box-shadow:0 0 0 4px var(--night),0 0 10px 6px var(--night);
+.caption-shade {
+  position:absolute;inset:0;z-index:-1;width:1px;height:1px;
+  pointer-events:none;overflow:visible;fill:var(--night);
 }
-/* Keep the title and date above the shadow cast by the details below. */
-.node.primary label {position:relative;z-index:1;color:white}
+.node.primary label {color:white}
 .node.linked .caption {color:#c6cfe7}
 .node.linked.insight .caption {color:#acbef7}
 .node.primary.insight label {color:#c1d1ff}

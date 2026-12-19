@@ -50,6 +50,38 @@ try {
           }
         });
       }
+      // Balanced captions can be much wider than their longest rendered line.
+      // Check the actual cutouts after scrolling, including dates and links.
+      function checkMask(node,selected) {
+        const key = node.dataset.key;
+        const mask = document.getElementById('caption-lines-'+key);
+        const details = mask.lastElementChild;
+        if (mask.getAttribute('display') === 'none' ||
+            (details.getAttribute('display') !== 'none') !== selected) {
+          throw Error('Wrong mask visibility for '+key);
+        }
+        for (const [part,group] of [[node.querySelector('label'),mask.firstElementChild],
+                                    [node.querySelector('.more'),details]]) {
+          if (group === details && !selected) continue;
+          const text = document.createTreeWalker(part,NodeFilter.SHOW_TEXT);
+          const range = document.createRange();
+          let i = 0;
+          while (text.nextNode()) {
+            if (!text.currentNode.data.trim()) continue;
+            range.selectNodeContents(text.currentNode);
+            for (const line of range.getClientRects()) {
+              if (!line.width || !line.height) continue;
+              const rect = group.children[i++];
+              const box = rect.getBBox();
+              const corner = new DOMPoint(box.x,box.y).matrixTransform(rect.getScreenCTM());
+              const margins = [line.left-corner.x, line.top-corner.y,
+                corner.x+box.width-line.right, corner.y+box.height-line.bottom];
+              if (margins.some(gap => gap < 4.5 || gap > 6.5)) throw Error('Loose or clipped mask for '+key+': '+margins);
+            }
+          }
+          if (i !== group.children.length) throw Error('Extra mask for '+key);
+        }
+      }
       // Compare rendered path endpoints to the actual buttons, including
       // edges between two moving stars. Ignore the previous fading group.
       function checkLines(source, group, dots) {
@@ -107,6 +139,7 @@ try {
             const name = item.dataset.key;
             if (group.has(name) && !item.matches('.lit.visible')) throw Error(key+' lost '+name);
             if (!item.matches('.visible')) continue;
+            checkMask(item,name===key);
             const parts = [item.querySelector('label')];
             if (name === key) parts.push(item.querySelector('.more'));
             for (const part of parts) {

@@ -15,11 +15,17 @@
   const holes = map.querySelector('.cutouts');
   const stars = [...map.querySelectorAll('.node')].map(el => {
     const key = el.dataset.key;
-    const hole = svg('rect', holes);
-    hole.setAttribute('rx',6);
-    const detailHole = holes.appendChild(hole.cloneNode());
+    const cutout = svg('g',holes);
+    const text = svg('g',cutout);
+    text.id = 'caption-lines-'+key;
+    // Cover background stars with the same shape used to clear the threads.
+    const shade = svg('svg',el);
+    attr(shade,'class','caption-shade');
+    attr(shade,'aria-hidden','true');
+    attr(svg('use',shade),'href','#'+text.id);
     return {
-      el,key,hole,detailHole,halo:svg('circle',holes),position:el.dataset.pos.split(',').map(Number),
+      el,key,cutout,text,titles:svg('g',text),details:svg('g',text),halo:svg('circle',cutout),
+      position:el.dataset.pos.split(',').map(Number),
       main:el.classList.contains('chapter'),
       button:el.querySelector('button'), caption:el.querySelector('.caption'),
       title:el.querySelector('label'), more:el.querySelector('.more'),
@@ -32,7 +38,7 @@
     byKey.get(a).neighbors.push(byKey.get(b));
     byKey.get(b).neighbors.push(byKey.get(a));
   }
-  let width, leftEdge, top, height, pin = null, hover = null, focus = null;
+  let width, viewportWidth, leftEdge, top, height, pin = null, hover = null, focus = null;
   let frame = 0, pending, branch = null, pointer = null;
   const fading = new Set();
   let settled = false;
@@ -43,7 +49,8 @@
     if (app.hidden) return;
     // A height-only viewport change (e.g. hiding the phone browser bar)
     // should not reroute the constellation during a scroll.
-    if (width !== map.clientWidth) settled = false;
+    if (width !== map.clientWidth || viewportWidth !== innerWidth) settled = false;
+    viewportWidth = innerWidth;
     width = map.clientWidth;
     const bounds = map.getBoundingClientRect();
     leftEdge = bounds.left;
@@ -65,6 +72,7 @@
       s.el.style.setProperty('--delay',clamp(.36+s.base/1050,.1,1.3)+'s');
       placeCaption(s);
     }
+    if (!settled) measureLines();
     schedule();
   }
 
@@ -166,7 +174,7 @@
         const y = q**3*start.y + 3*q*t*(q*u.y+t*v.y) + t**3*end.y;
         if (x<6 || x>width-6 || y < (narrow.matches ? -195 : -135)) cost += 50;
         for (const r of textBounds) {
-          if (x>r.x-10 && x<r.x+r.w+10 && y>r.y-7 && y<r.y+r.h+7) cost += 120;
+          if (x>r.x-4 && x<r.x+r.w+4 && y>r.y-2 && y<r.y+r.h+2) cost += 120;
         }
         // A thread passing through a third point suggests a false connection.
         for (const dot of stars) {
@@ -214,12 +222,43 @@
     for (const previous of fading) trace(previous);
   }
 
-  // Mask the main trail behind text, including during parallax.
+  // Measure text nodes, excluding the empty sides of balanced lines and
+  // the padding of touch targets. Coordinates stay local to each star.
   const textBounds = [];
-  function maskText(hole,x,y,w,h) {
-    textBounds.push({x,y,w,h});
-    attr(hole,'x',x-8); attr(hole,'y',y-4);
-    attr(hole,'width',w+16); attr(hole,'height',h+8);
+  function linesOf(element,origin) {
+    const walker = document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const lines = [];
+    while (walker.nextNode()) {
+      if (!walker.currentNode.data.trim()) continue;
+      range.selectNodeContents(walker.currentNode);
+      for (const r of range.getClientRects()) {
+        if (!r.width || !r.height) continue;
+        lines.push({x:r.left-origin.left-6,y:r.top-origin.top-5,w:r.width+12,h:r.height+10});
+      }
+    }
+    return lines;
+  }
+  function setRects(group,lines) {
+    group.replaceChildren();
+    for (const {x,y,w,h} of lines) {
+      const rect = svg('rect',group);
+      attr(rect,'x',x); attr(rect,'y',y); attr(rect,'rx',4);
+      attr(rect,'width',w); attr(rect,'height',h);
+    }
+  }
+  function measureLines() {
+    // Finish all layout reads before updating the SVG. Scrolling only
+    // translates the cached rectangles along with the point.
+    for (const s of stars) {
+      const origin = s.el.getBoundingClientRect();
+      s.titleLines = linesOf(s.title,origin);
+      s.detailLines = linesOf(s.more,origin);
+    }
+    for (const s of stars) {
+      setRects(s.titles,s.titleLines);
+      setRects(s.details,s.detailLines);
+    }
   }
   // Position the whole caption during measurement, even when only the title
   // is visible. Hover, focus and selection change opacity and masks only.
@@ -231,14 +270,10 @@
       const center = clamp(s.baseX,16+s.fullW/2,width-16-s.fullW/2);
       dx = center-s.baseX-s.w/2;
       dy = gap;
-      s.detailX = center-s.baseX-s.moreW/2;
     } else {
       dx = side === 'left' ? -gap-s.w : gap;
       dy = -11;
-      s.detailX = side === 'left' ? -gap-s.moreW : gap;
     }
-    s.titleX = dx;
-    s.titleY = dy;
     s.caption.classList.toggle('right',side==='left');
     s.caption.classList.toggle('center',side==='below');
     s.caption.style.transform = 'translate('+dx+'px,'+dy+'px)';
@@ -246,9 +281,10 @@
   function show(s, alpha) {
     s.visible = true;
     s.caption.style.setProperty('--visibility',alpha.toFixed(2));
-    maskText(s.hole,s.x+s.titleX,s.y+s.titleY,s.w,s.h);
-    if (s===focus) maskText(s.detailHole,s.x+s.detailX,s.y+s.titleY+s.h,s.moreW,s.fullH-s.h);
-    else attr(s.detailHole,'width',0);
+    if (!settled && branch) {
+      for (const {x,y,w,h} of s.titleLines) textBounds.push({x:s.x+x,y:s.y+y,w,h});
+      if (s===focus) for (const {x,y,w,h} of s.detailLines) textBounds.push({x:s.x+x,y:s.y+y,w,h});
+    }
   }
   function paint() {
     frame = 0;
@@ -264,8 +300,7 @@
       s.x = s.baseX;
       s.visible = false;
       // Stop each thread at the ring so the star stays clear at a junction.
-      attr(s.halo,'cx',s.x);
-      attr(s.halo,'cy',s.y);
+      attr(s.cutout,'transform',`translate(${s.x} ${s.y})`);
       attr(s.halo,'r',s===focus ? 17 : focus?.neighbors.includes(s) ? 12 : 7);
     }
     textBounds.length = 0;
@@ -293,10 +328,8 @@
       s.el.style.transform = 'translate('+s.x+'px,'+s.y+'px)';
       s.el.classList.toggle('visible',s.visible);
       s.el.classList.toggle('near',s===near);
-      if (!s.visible) {
-        attr(s.hole,'width',0);
-        attr(s.detailHole,'width',0);
-      }
+      attr(s.text,'display',s.visible ? 'inline' : 'none');
+      attr(s.details,'display',s===focus ? 'inline' : 'none');
     }
   }
   function select(star,restore=false) {
@@ -460,7 +493,7 @@
   });
 
   new ResizeObserver(measure).observe(map);
-  document.fonts.ready.then(measure);
+  document.fonts.ready.then(() => { settled = false; measure(); });
   addEventListener('resize',measure);
   addEventListener('scroll',() => {
     if (app.classList.contains('opening')) stopOpening();
