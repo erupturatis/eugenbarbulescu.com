@@ -79,6 +79,13 @@ jobs:
           npm run check:site
           node scripts/check-counts.mjs
           npx --no-install wrangler deploy --dry-run
+      - name: Check constellation motion and labels in Chrome
+        run: |
+          python3 -m http.server 4397 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --retry 5 --retry-connrefused --silent --show-error http://127.0.0.1:4397/ -o /dev/null
+          node scripts/check-constellation.mjs
       - name: Publish the checked files to Cloudflare
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 
 const playground = createRequire(new URL('../../linear-algebra-playground/package.json', import.meta.url));
 const { chromium } = playground('playwright-core');
-const browser = await chromium.launch();
+const browser = await chromium.launch({channel: process.env.GITHUB_ACTIONS ? 'chrome' : undefined});
 try {
   for (const [width, height] of [[320,568], [390,844], [446,880], [768,1024], [821,760], [1024,768], [1440,900]]) {
-    const page = await browser.newPage({ viewport: { width, height } });
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion:'no-preference' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:4397/');
@@ -17,7 +17,9 @@ try {
     const count = await page.evaluate(async () => {
       await document.fonts.ready;
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-      await frame();
+      // Allow the scroll event and the map's scheduled repaint to finish.
+      async function settle() { await frame(); await frame(); }
+      await settle();
       const nodes = [...document.querySelectorAll('.node')];
       const sky = JSON.parse(document.querySelector('#sky-data').textContent);
       const overlaps = (a,b,gap) => a.left < b.right+gap && a.right+gap > b.left &&
@@ -40,24 +42,67 @@ try {
           }
         });
       }
+      const points = () => nodes.map(n => n.querySelector('.point').getBoundingClientRect());
+      function checkPoints(before, action) {
+        points().forEach((p,i) => {
+          if (Math.hypot(p.x-before[i].x,p.y-before[i].y) > .1) {
+            throw Error(nodes[i].dataset.key+' shifted during '+action);
+          }
+        });
+      }
+      // Compare rendered path endpoints to the actual buttons, including
+      // edges between two moving stars. Ignore the previous fading group.
+      function checkLines(source, group, dots) {
+        const targets = new Set(group);
+        targets.delete(source);
+        const center = key => {
+          const r = dots[nodes.findIndex(n => n.dataset.key === key)];
+          return new DOMPoint(r.x+r.width/2,r.y+r.height/2);
+        };
+        for (const path of document.querySelectorAll('.connections g:not(.leaving) path')) {
+          const screen = path.getScreenCTM();
+          const start = path.getPointAtLength(0).matrixTransform(screen);
+          const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(screen);
+          const near = (a,b) => Math.hypot(a.x-b.x,a.y-b.y) < .5;
+          if (!near(start,center(source))) throw Error('Detached line at '+source);
+          const target = [...targets].find(key => near(end,center(key)));
+          if (!target) throw Error('Detached destination from '+source);
+          targets.delete(target);
+        }
+        if (targets.size) throw Error('Missing lines from '+source+' to '+[...targets]);
+      }
       for (const node of nodes) {
         const key = node.dataset.key;
         const button = node.querySelector('.point');
         button.scrollIntoView({block:'center'});
+        await settle();
         const initial = scrollY;
+        const before = points();
+        const low = initial-innerHeight/4, high = initial+innerHeight/4;
+        scrollTo(0,low);
+        await settle();
+        const lowScroll = scrollY;
+        const idle = points();
         node.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
         await frame();
+        checkPoints(idle,'hover on '+key);
+        scrollTo(0,initial);
+        await settle();
+        checkPoints(before,'scrolling while hovering on '+key);
         checkPositions('hover on '+key);
         node.querySelector('label').click();
         await frame();
         if (scrollY !== initial) throw Error('Selection scrolled the map at ' + key);
+        checkPoints(before,'selection of '+key);
         const group = new Set([key, ...sky.connections.filter(edge => edge.includes(key)).flat()]);
-        for (const delta of [0, -innerHeight/4, innerHeight/4]) {
-          scrollTo(0,initial+delta);
-          await frame();
+        for (const y of [initial,low,high]) {
+          scrollTo(0,y);
+          await settle();
+          if (y === low) checkPoints(idle,'scrolling with '+key+' selected');
           checkPositions('selection of '+key);
           const boxes = [];
-          const dots = nodes.map(n => n.querySelector('.point').getBoundingClientRect());
+          const dots = points();
+          checkLines(key,group,dots);
           for (const item of nodes) {
             const name = item.dataset.key;
             if (group.has(name) && !item.matches('.lit.visible')) throw Error(key+' lost '+name);
@@ -76,8 +121,19 @@ try {
             }
           }
         }
+        // Measure motion relative to the document, excluding ordinary scrolling.
+        // At the ends of the page the browser can clamp the scroll range.
+        const pinned = points();
+        const distance = scrollY-lowScroll;
+        if (node.matches('.satellite') && distance >= innerHeight*.48) {
+          const i = nodes.indexOf(node);
+          const drift = pinned[i].y-idle[i].y+distance;
+          const minimum = innerWidth <= 820 ? 18 : 32;
+          if (drift < minimum) throw Error(key+' lost parallax while selected at '+innerWidth);
+        }
         button.click();
         await frame();
+        checkPoints(pinned,'deselection of '+key);
         checkPositions('deselection of '+key);
       }
       return nodes.length;

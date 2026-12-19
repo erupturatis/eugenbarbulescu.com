@@ -57,7 +57,7 @@
       if (s.base !== base || s.baseX !== baseX || s.w !== w || s.h !== h ||
           s.moreW !== moreW || s.fullH !== fullH) settled = false;
       Object.assign(s,{baseX,base,w,h,moreW,fullW:Math.max(w,moreW),fullH});
-      s.travel = calm.matches ? 0 : depth * (narrow.matches ? .7 : 1);
+      s.travel = calm.matches ? 0 : depth * (narrow.matches ? .84 : 1.45);
     }
     height = chapters.at(-1).base + 150;
     map.style.height = height+'px';
