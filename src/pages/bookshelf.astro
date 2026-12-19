@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import BookStack from '../components/BookStack.astro';
+import shelves from '../data/books.json';
+import { SITE } from '../data/site.js';
+import { author } from '../lib/seo.js';
+
+const books = shelves.flatMap(shelf => shelf.books.map(book => ({
+  ...book, subject: shelf.subject,
+  id: 'book-' + book.title.toLowerCase().replaceAll('’', '').replace(/[^a-z0-9]+/g, '-'),
+}))).sort((a, b) => a.title.localeCompare(b.title, 'en'));
+const names = new Intl.ListFormat('en', { style: 'short' });
+const site = Astro.site ?? Astro.url;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Bookshelf',
+  url: Astro.url.href, author: author(site), isPartOf: { '@id': new URL('/#website', site).href },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: books.map((book, index) => ({
+      '@type': 'ListItem', position: index + 1,
+      item: {
+        '@type': 'Book', name: [book.title, book.subtitle].filter(Boolean).join(': '), url: book.url, bookEdition: book.edition,
+        author: book.authors.map(name => ({ '@type': 'Person', name })),
+      },
+    })),
+  },
+};
+---
+<Base page="bookshelf" skyOpacity={.65} title={`Bookshelf · ${SITE.fullName}`} jsonld={jsonld}
+  description="Books I’ve read and a few I’ve read in part, from neuroscience and storytelling to programming and machine learning.">
+  <main id="pages">
+    <div class="page wrap" id="bookshelf">
+      <div class="intro">
+        <h1>Bookshelf</h1>
+        <BookStack books={books} />
+      </div>
+      <div class="library">
+        <div class="search" role="search" hidden>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/>
+          </svg>
+          <input type="search" placeholder="Search title, author or subject" aria-label="Search title, author or subject" spellcheck="false" autocomplete="off" />
+          <kbd aria-hidden="true">/</kbd>
+          <button type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+        <div class="sr-only" role="status"></div>
+        <ul role="list">
+          {books.map(book => (
+            <li data-keywords={[book.subject, book.subtitle, book.edition].join(' ')}>
+              <a id={book.id} href={book.url} target="_blank" rel="noopener noreferrer">
+                <span class="title">{book.title}{book.partial && <em>Partially read</em>}</span>
+                <span class="authors">{names.format(book.authors)}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 19 19 5M6 5H19V18"/>
+                </svg>
+                <span class="sr-only">Opens in a new tab</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p hidden>No matching books.</p>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/bookshelf';
+</script>
+
+<style>
+  #bookshelf, :global(body[data-page=bookshelf] #sitefoot .wrap) {max-width:calc(946px + 2 * var(--inset))}
+  #bookshelf {display:grid;grid-template-columns:29% 1fr;gap:10%;align-items:start}
+  .intro {position:sticky;top:calc(var(--header) + 32px);text-align:center}
+  h1 {font-size:clamp(40px,4.4vw,50px);font-weight:300;letter-spacing:-.033em;line-height:1.13;margin:0}
+  .library {background:var(--night);box-shadow:0 0 30px 12px var(--night)}
+  .search:not([hidden]) {
+    display:flex;align-items:center;gap:12px;border-bottom:1px solid #354261;
+    color:var(--dim);margin-bottom:20px;
+  }
+  .search:focus-within {border-color:var(--acc)}
+  #pages input {
+    flex:1;height:50px;appearance:none;background:none;border:0;padding:0;
+    font:340 16px var(--sans);letter-spacing:-.01em;outline:none;color:var(--ink);
+  }
+  input::placeholder {color:var(--dim);opacity:1}
+  input::-webkit-search-cancel-button {appearance:none}
+  kbd {font:12px var(--mono);border:1px solid #32405f;padding:1px 6px;border-radius:4px;color:#a6b1cc}
+  button {background:none;border:0;width:36px;height:44px;font:260 23px var(--sans);cursor:pointer;color:var(--soft)}
+  button:hover {color:white}
+  ul {list-style:none;padding:0;margin:0}
+  li {border-bottom:1px solid #202a4077}
+  li a {
+    display:grid;grid-template-columns:1fr 16px;align-items:center;gap:3px 18px;
+    padding:15px 0;color:#e3e8f7;scroll-margin-top:clamp(16px,35svh - var(--header),450px);
+    transition:background .18s,box-shadow .18s;
+  }
+  .title {font-size:18px;font-weight:365;line-height:1.42;letter-spacing:-.013em;text-wrap:pretty}
+  .authors {font-size:14px;line-height:1.45;font-weight:335;color:var(--mute);text-wrap:pretty}
+  em {display:inline-block;font-size:12px;letter-spacing:0;color:var(--dim);margin-left:8px}
+  li svg {grid-area:1/2/3/3;color:#8192b6;transition:color .18s,transform .18s}
+  li a:is(:hover,:focus-visible) svg {color:var(--lesson);transform:translate(1px,-1px)}
+  li a:is(:hover,:focus-visible,:target,.lit) .title {color:var(--lesson)}
+  li a:target {background:#0e1526;box-shadow:12px 0 #0e1526,-12px 0 #0e1526,-14px 0 var(--acc)}
+  p {color:var(--mute);font-size:16px}
+  @media(min-width:781px) and (max-height:520px) {
+    .intro {position:static}
+    .intro :global(svg) {max-height:360px}
+  }
+  @media(max-width:780px) {
+    #bookshelf {display:flex;flex-direction:column;gap:0;align-items:stretch}
+    .intro {display:contents;text-align:left}
+    h1 {font-size:38px;margin-bottom:20px}
+    kbd {display:none}
+    .title {font-size:17px}
+    .search:not([hidden]) {gap:8px}
+    li a {column-gap:12px}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    :global(html:has(#bookshelf)) {scroll-behavior:smooth}
+  }
+</style>

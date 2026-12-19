@@ -5,21 +5,23 @@ const mobile = matchMedia('(max-width: 800px)');
 const background = document.querySelectorAll('body > main, #sitefoot');
 const nav = header.querySelector('nav');
 const navStar = nav.querySelector('.nav-star');
-function positionMobileStar() {
-  if (!mobile.matches) return;
-  const link = nav.querySelector('a.on');
+const navLinks = nav.querySelectorAll('a');
+function syncNav() {
+  // Preview one destination without changing which page is current.
+  const link = nav.querySelector('a[data-pressed]') || nav.querySelector('a.tracking') || nav.querySelector('a.on');
+  for (const item of navLinks) item.toggleAttribute('data-highlight', item === link);
   navStar.hidden = !link;
   if (!link) return;
-  const x = link.offsetLeft + link.offsetWidth / 2;
+  const rect = link.getBoundingClientRect();
+  const x = rect.left - nav.getBoundingClientRect().left + rect.width / 2;
   navStar.style.transform = `translateX(${x}px)`;
 }
-new MutationObserver(positionMobileStar).observe(nav, {
-  subtree:true, attributes:true, attributeFilter:['aria-current']
+new MutationObserver(syncNav).observe(nav, {
+  subtree:true, attributes:true, attributeFilter:['class','data-pressed']
 });
-const linkSizes = new ResizeObserver(positionMobileStar);
-for (const link of nav.querySelectorAll('a')) linkSizes.observe(link);
-mobile.addEventListener('change', positionMobileStar);
-positionMobileStar();
+const linkSizes = new ResizeObserver(syncNav);
+for (const link of navLinks) linkSizes.observe(link);
+syncNav();
 
 function highlight(link = null) {
   header.querySelector('a.tracking')?.classList.remove('tracking');

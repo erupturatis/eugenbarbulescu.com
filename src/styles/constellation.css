@@ -97,6 +97,11 @@ body[data-page=home] #app {
 .more p {margin:0;padding-top:6px;text-wrap:pretty}
 .more .star-link {display:inline-flex;align-items:center;min-height:42px;font-size:14px;color:#b1c6ff;text-wrap:balance}
 .more .star-link:hover {color:white;text-shadow:0 0 12px #9cbaffad}
+/* Leave the star below the reading caption clear as both stars move. */
+@media (width > 820px) {
+  .node[data-key=books] .more {display:flex;align-items:center;gap:12px}
+  .node[data-key=books] small {margin-top:0}
+}
 @media (max-width:820px) {
   body[data-page=home] #star-pages {--horizon:clamp(212px,26svh,246px)}
   .star-map {max-width:560px}

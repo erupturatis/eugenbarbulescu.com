@@ -1,0 +1,64 @@
+---
+interface Props {
+  books: { id: string; title: string; spineMm?: number[] }[];
+}
+const { books } = Astro.props;
+
+// Scale the print spine dimensions (length and thickness in mm) into the
+// drawing. New titles can use an ordinary paperback until measured.
+let y = 110;
+const spines = books.map(({ id, title, spineMm = [215, 25] }, i) => {
+  const width = spineMm[0] * .64;
+  const height = Math.max(3, spineMm[1] * .18);
+  const x = (214 - width) / 2 + Math.sin(i * 3.1 + 4) * 3.1 + Math.sin(i * .72) * 5.5;
+  const end = i % 4 < 2 ? width : 0;
+  const depth = (end ? 1 : -1) * (2 + (i * 13) % 7);
+  const spine = { id, title, x, y, width, height, end, depth };
+  y += height;
+  return spine;
+});
+---
+<nav class="stack" aria-label="Jump to a book">
+  <svg viewBox={`0 0 214 ${y + 10}`} fill="none" stroke="#9eb7f9" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(22 5)" aria-hidden="true">
+      <path d="M85 100Q66 82 24 84L15 91Q52 89 85 105Q118 89 155 91L146 84Q104 82 85 100Z" />
+      <path d="M24 84L32 75Q65 72 85 99Q105 72 138 75L146 84M32 75L40 66Q70 68 85 99Q100 68 130 66L138 75" />
+      <path d="M85 85Q80 66 66 52L91 40L108 50L120 22" stroke-dasharray="2 4" />
+      <g fill="#c6d9ff" stroke="none">
+        <circle cx="66" cy="52" r="2"/><circle cx="108" cy="50" r="1.7"/><circle cx="120" cy="22" r="2"/>
+        <circle cx="51" cy="30" r="1.4"/><circle cx="76" cy="15" r="1"/><circle cx="142" cy="47" r="1.2"/>
+        <path class="spark" d="M91 26Q91 40 104 40Q91 40 91 54Q91 40 78 40Q91 40 91 26"/>
+      </g>
+    </g>
+    {spines.map(({ id, title, x, y, width, height, end, depth }) => (
+      <a href={`#${id}`} aria-label={`Jump to ${title}`} transform={`translate(${x} ${y})`}>
+        <rect width={width} height={height} rx="1" />
+        <path d={`M${end} 0l${depth} -1.6v${height}l${-depth} 1.6Z`} />
+        {height > 4 && <path opacity=".6" d={`M5 0v${height}M${width-5} 0v${height}`} />}
+      </a>
+    ))}
+    <path d={`M4 ${y}H210`} opacity=".6" aria-hidden="true" />
+  </svg>
+  <div class="preview" aria-hidden="true"></div>
+</nav>
+<style>
+  .stack {position:relative;width:100%;margin-top:28px}
+  svg {display:block;width:100%;height:auto;max-height:calc(100svh - 265px);overflow:visible}
+  .spark {fill:white;filter:drop-shadow(0 0 5px #9fbaff) drop-shadow(0 0 13px #95afff)}
+  a {
+    stroke:#8da6e1;stroke-width:.84;fill:#0c1323;cursor:pointer;
+    transition:opacity .15s,fill .15s;-webkit-touch-callout:none;
+  }
+  a:nth-child(3n) {stroke:#6f83af;fill:#121b30}
+  a.dim {opacity:.22}
+  a.lit, a:focus-visible {fill:#adcbff;stroke:white;filter:drop-shadow(0 0 3px #729eff);opacity:1}
+  .preview {
+    position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+    width:min(125%,320px);font-size:14px;line-height:1.4;color:var(--soft);text-wrap:balance;text-align:center;
+  }
+  @media(max-width:780px) {
+    .stack {order:3;max-width:275px;margin:50px auto 0}
+    svg {max-height:none}
+    .preview {bottom:100%;top:auto;width:100%}
+  }
+</style>

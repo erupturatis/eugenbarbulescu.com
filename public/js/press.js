@@ -35,7 +35,8 @@
     if (!control) return;
     control.setAttribute('data-pressed','');
     press = {id:e.pointerId, control};
-    if (calm.matches || control.matches('#site-nav a')) return;
+    // Scaling an SVG spine moves its hit area between touchstart and click.
+    if (calm.matches || control.matches('#site-nav a, .stack a')) return;
 
     // Shrink the artwork while keeping the full touch target in place.
     const star = control.querySelector('.beacon');

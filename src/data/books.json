@@ -1,0 +1,279 @@
+[
+  {
+    "subject": "Brains & behaviour",
+    "books": [
+      {
+        "title": "A Thousand Brains",
+        "spineMm": [210, 22],
+        "subtitle": "A New Theory of Intelligence",
+        "authors": ["Jeff Hawkins"],
+        "url": "https://www.hachettebookgroup.com/titles/jeff-hawkins/a-thousand-brains/9781541675797/"
+      },
+      {
+        "title": "The Selfish Gene",
+        "spineMm": [196, 37],
+        "authors": ["Richard Dawkins"],
+        "url": "https://richarddawkins.com/public/books/book/the-selfish-gene"
+      },
+      {
+        "title": "The Ideological Brain",
+        "spineMm": [197, 23],
+        "authors": ["Leor Zmigrod"],
+        "url": "https://www.penguin.co.uk/books/460044/the-ideological-brain-by-zmigrod-leor/9781405974813"
+      },
+      {
+        "title": "Influence",
+        "spineMm": [203, 21],
+        "authors": ["Robert Cialdini"],
+        "url": "https://www.goodreads.com/book/show/1714626.Influence"
+      },
+      {
+        "title": "Ego Is the Enemy",
+        "spineMm": [186, 23],
+        "authors": ["Ryan Holiday"],
+        "url": "https://www.penguinrandomhouse.com/books/318016/ego-is-the-enemy-by-ryan-holiday/9781591847816/"
+      },
+      {
+        "title": "Drive",
+        "spineMm": [226, 18],
+        "subtitle": "The Surprising Truth About What Motivates Us",
+        "authors": ["Daniel H. Pink"],
+        "url": "https://www.penguinrandomhouse.com/books/301674/drive-by-daniel-h-pink/"
+      },
+      {
+        "title": "Principles of Neural Science",
+        "spineMm": [283, 74],
+        "edition": "Sixth edition",
+        "partial": true,
+        "authors": ["Eric R. Kandel", "John D. Koester", "Sarah H. Mack", "Steven A. Siegelbaum"],
+        "url": "https://www.mheducation.com/highered/mhp/product/principles-neural-science-sixth-edition.html"
+      }
+    ]
+  },
+  {
+    "subject": "Business & society",
+    "books": [
+      {
+        "title": "Zero to One",
+        "spineMm": [217, 24],
+        "authors": ["Peter Thiel", "Blake Masters"],
+        "url": "https://www.penguinrandomhouse.com/books/234730/zero-to-one-by-peter-thiel-with-blake-masters/9780804139304/"
+      },
+      {
+        "title": "The Psychology of Money",
+        "spineMm": [216, 22],
+        "authors": ["Morgan Housel"],
+        "url": "https://www.harriman-house.com/authors/morgan-housel/the-psychology-of-money/9781804091609"
+      },
+      {
+        "title": "Poor Charlie’s Almanack",
+        "spineMm": [239, 34],
+        "authors": ["Charles T. Munger"],
+        "url": "https://stripe.press/poor-charlies-almanack"
+      },
+      {
+        "title": "A Random Walk Down Wall Street",
+        "spineMm": [211, 23],
+        "authors": ["Burton G. Malkiel"],
+        "url": "https://wwnorton.com/books/9781324035435"
+      },
+      {
+        "title": "Sapiens",
+        "spineMm": [229, 27],
+        "subtitle": "A Brief History of Humankind",
+        "authors": ["Yuval Noah Harari"],
+        "url": "https://www.ynharari.com/book/sapiens/"
+      },
+      {
+        "title": "Permanent Record",
+        "spineMm": [244, 39],
+        "authors": ["Edward Snowden"],
+        "url": "https://www.goodreads.com/en/book/show/46223297-permanent-record"
+      },
+      {
+        "title": "The Economics of Money, Banking and Financial Markets",
+        "spineMm": [254, 26],
+        "authors": ["Frederic S. Mishkin"],
+        "url": "https://www.pearson.com/en-us/subject-catalog/p/the-economics-of-money-banking-and-financial-markets/P200000005989/9780136894148"
+      }
+    ]
+  },
+  {
+    "subject": "Maths & machine learning",
+    "books": [
+      {
+        "title": "The Mathematical Experience",
+        "spineMm": [235, 27],
+        "authors": ["Philip J. Davis", "Reuben Hersh"],
+        "url": "https://books.google.com/books/about/The_Mathematical_Experience.html?id=lMdz84dWNnAC"
+      },
+      {
+        "title": "The Drunkard’s Walk",
+        "spineMm": [203, 20],
+        "subtitle": "How Randomness Rules Our Lives",
+        "authors": ["Leonard Mlodinow"],
+        "url": "https://www.penguinrandomhouse.com/books/115699/the-drunkards-walk-by-leonard-mlodinow/"
+      },
+      {
+        "title": "Introduction to Linear Algebra",
+        "spineMm": [242, 25],
+        "authors": ["Gilbert Strang"],
+        "url": "https://math.mit.edu/~gs/linearalgebra/ila6/indexila6.html"
+      },
+      {
+        "title": "Calculus: Early Transcendentals",
+        "spineMm": [256, 50],
+        "authors": ["James Stewart"],
+        "url": "https://www.cengage.com/c/calculus-early-transcendentals-8e-stewart/9781285741550"
+      },
+      {
+        "title": "Introduction to Probability",
+        "spineMm": [254, 36],
+        "authors": ["Joseph K. Blitzstein", "Jessica Hwang"],
+        "url": "https://www.routledge.com/Introduction-to-Probability-Second-Edition/Blitzstein-Hwang/p/book/9781138369917"
+      },
+      {
+        "title": "Reinforcement Learning",
+        "spineMm": [236, 33],
+        "subtitle": "An Introduction",
+        "authors": ["Richard S. Sutton", "Andrew G. Barto"],
+        "url": "https://www.goodreads.com/book/show/36439149-reinforcement-learning"
+      },
+      {
+        "title": "An Introduction to Statistical Learning",
+        "spineMm": [239, 30],
+        "authors": ["Gareth James", "Daniela Witten", "Trevor Hastie", "Robert Tibshirani"],
+        "url": "https://www.statlearning.com/"
+      }
+    ]
+  },
+  {
+    "subject": "Ideas & design",
+    "books": [
+      {
+        "title": "Thinking in Systems",
+        "spineMm": [229, 19],
+        "authors": ["Donella H. Meadows"],
+        "url": "https://donellameadows.org/systems-thinking-book-sale/"
+      },
+      {
+        "title": "The Science of Storytelling",
+        "spineMm": [208, 23],
+        "authors": ["Will Storr"],
+        "url": "https://www.abramsbooks.com/product/science-of-storytelling_9781419747953/"
+      },
+      {
+        "title": "Made to Stick",
+        "spineMm": [216, 28],
+        "subtitle": "Why Some Ideas Survive and Others Die",
+        "authors": ["Chip Heath", "Dan Heath"],
+        "url": "https://heathbrothers.com/books/made-to-stick/"
+      },
+      {
+        "title": "The Charisma Myth",
+        "spineMm": [211, 18],
+        "authors": ["Olivia Fox Cabane"],
+        "url": "https://www.penguinrandomhouse.com/books/310025/the-charisma-myth-by-olivia-fox-cabane/9781591845942/"
+      },
+      {
+        "title": "Speed Reading",
+        "spineMm": [229, 7],
+        "authors": ["Kam Knight"],
+        "url": "https://www.goodreads.com/book/show/56914918"
+      },
+      {
+        "title": "The Non-Designer’s Design Book",
+        "spineMm": [252, 13],
+        "authors": ["Robin Williams"],
+        "url": "https://www.peachpit.com/store/non-designers-design-book-4th-edition-9780133966152"
+      }
+    ]
+  },
+  {
+    "subject": "Programming",
+    "books": [
+      {
+        "title": "Crafting Interpreters",
+        "spineMm": [254, 33],
+        "authors": ["Robert Nystrom"],
+        "url": "https://craftinginterpreters.com/"
+      },
+      {
+        "title": "Clean Architecture",
+        "spineMm": [231, 23],
+        "subtitle": "A Craftsman’s Guide to Software Structure and Design",
+        "authors": ["Robert C. Martin"],
+        "url": "https://www.informit.com/store/clean-architecture-a-craftsmans-guide-to-software-structure-9780134494272"
+      },
+      {
+        "title": "System Design Interview",
+        "spineMm": [229, 19],
+        "subtitle": "An Insider’s Guide",
+        "authors": ["Alex Xu"],
+        "url": "https://books.google.com/books?id=TZWmzQEACAAJ"
+      },
+      {
+        "title": "Understanding Distributed Systems",
+        "spineMm": [229, 16],
+        "authors": ["Roberto Vitillo"],
+        "url": "https://understandingdistributed.systems/"
+      },
+      {
+        "title": "An Introduction to Parallel Programming",
+        "spineMm": [241, 25],
+        "authors": ["Peter Pacheco"],
+        "url": "https://shop.elsevier.com/books/an-introduction-to-parallel-programming/pacheco/978-0-12-374260-5"
+      },
+      {
+        "title": "Operating Systems: Three Easy Pieces",
+        "spineMm": [229, 41],
+        "authors": ["Remzi H. Arpaci-Dusseau", "Andrea C. Arpaci-Dusseau"],
+        "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+      }
+    ]
+  },
+  {
+    "subject": "Computers & networks",
+    "books": [
+      {
+        "title": "Chip War",
+        "spineMm": [233, 37],
+        "subtitle": "The Fight for the World’s Most Critical Technology",
+        "authors": ["Chris Miller"],
+        "url": "https://www.goodreads.com/book/show/60838950"
+      },
+      {
+        "title": "The Infinity Machine",
+        "spineMm": [242, 38],
+        "subtitle": "Demis Hassabis, DeepMind, and the Quest for Superintelligence",
+        "authors": ["Sebastian Mallaby"],
+        "url": "https://www.penguinrandomhouse.com/books/752231/the-infinity-machine-by-sebastian-mallaby/9780593831854/"
+      },
+      {
+        "title": "Computer Networking: A Top-Down Approach",
+        "spineMm": [234, 33],
+        "authors": ["James F. Kurose", "Keith W. Ross"],
+        "url": "https://gaia.cs.umass.edu/kurose_ross/index.php"
+      },
+      {
+        "title": "Networking for System Administrators",
+        "spineMm": [229, 13],
+        "authors": ["Michael W. Lucas"],
+        "url": "https://mwl.io/static/books/networking-for-system-administrators.html"
+      },
+      {
+        "title": "Practical Electronics for Inventors",
+        "spineMm": [274, 53],
+        "partial": true,
+        "authors": ["Paul Scherz", "Simon Monk"],
+        "url": "https://www.mheducation.com/highered/mhp/product/practical-electronics-inventors-fourth-edition.html"
+      },
+      {
+        "title": "Computer Organization and Design",
+        "spineMm": [229, 44],
+        "authors": ["David A. Patterson", "John L. Hennessy"],
+        "url": "https://shop.elsevier.com/books/computer-organization-and-design/patterson/978-0-12-374750-1"
+      }
+    ]
+  }
+]

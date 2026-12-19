@@ -15,7 +15,7 @@ const { title, description = SITE.description, page, skyOpacity = 1, noindex = f
 const canonical = !noindex && Astro.site && new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = Astro.site && new URL(image, Astro.site).href;
 const v = f => crypto.createHash('sha1').update(fs.readFileSync(`public/js/${f}`)).digest('hex').slice(0, 8);
-const navOn = page === 'lab' || page === 'post' ? 'work' : page;
+const navOn = page === 'lab' || page === 'post' ? 'work' : page === 'bookshelf' ? 'about' : page;
 const on = k => (navOn === k ? 'on' : undefined);
 const cur = k => (navOn === k ? 'page' : undefined);
 ---

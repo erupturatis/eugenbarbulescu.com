@@ -245,6 +245,10 @@
     ]
   ],
   "links": {
+    "books": {
+      "href": "/bookshelf/",
+      "label": "Bookshelf"
+    },
     "hyper": {
       "href": "/work/hyper/",
       "label": "About the paper"

@@ -37,7 +37,7 @@ for (const [, sitemap] of read('dist/sitemap-index.xml').matchAll(/<loc>(.*?)<\/
   }
 }
 assert.deepEqual(pages, new Set(Object.keys(state)), 'Sitemap and public page list disagree');
-for (const path of ['/', '/work/', '/about/', '/work/linear-algebra/']) {
+for (const path of ['/', '/work/', '/about/', '/bookshelf/', '/work/linear-algebra/']) {
   assert(pages.has(path), 'Missing sitemap entry ' + path);
 }
 
@@ -117,7 +117,7 @@ for (const [path, doc] of docs) {
   assert.equal(data['@context'], 'https://schema.org');
   const graph = data['@graph'] ?? [data];
   const entity = graph.find(node => node.url === url);
-  const type = { '/': 'WebSite', '/about/': 'ProfilePage', '/work/': 'CollectionPage',
+  const type = { '/': 'WebSite', '/about/': 'ProfilePage', '/work/': 'CollectionPage', '/bookshelf/': 'CollectionPage',
     '/work/linear-algebra/': 'WebApplication' }[path] ?? (path.startsWith('/blog/') ? 'BlogPosting' : 'WebPage');
   assert.equal(entity?.['@type'], type, 'Missing ' + type + ' on ' + path);
   const author = path === '/' ? graph.find(node => node['@type'] === 'Person') :
@@ -125,12 +125,20 @@ for (const [path, doc] of docs) {
   assert.equal(author?.['@id'], origin + '/#person', 'Invalid author on ' + path);
   assert.equal(author.name, SITE.fullName);
   if (path === '/') assert.equal(entity.name, SITE.fullName);
-  if (path === '/work/') {
+  if (path === '/work/' || path === '/bookshelf/') {
     assert.equal(entity.mainEntity['@type'], 'ItemList');
     entity.mainEntity.itemListElement.forEach((entry, i) => {
       assert.equal(entry.position, i + 1);
       if (entry.url) destination(entry.url, path);
     });
+  }
+  if (path === '/bookshelf/') {
+    const links = [...doc.querySelectorAll('.library li a')];
+    const spines = [...doc.querySelectorAll('.stack a')];
+    assert.equal(new Set(links.map(link => link.id)).size, links.length, 'Duplicate book ID');
+    assert.deepEqual(spines.map(a => a.getAttribute('href')), links.map(a => '#' + a.id));
+    assert.deepEqual(links.map(a => a.getAttribute('href')), entity.mainEntity.itemListElement.map(entry => entry.item.url));
+    assert(links.every(link => link.getAttribute('target') === '_blank'), 'Book links should open separately');
   }
   if (path === '/work/hyper/') assert.equal(entity.mainEntity?.['@type'], 'ScholarlyArticle', 'Missing research metadata on ' + path);
   if (path.startsWith('/work/') && path !== '/work/') {
