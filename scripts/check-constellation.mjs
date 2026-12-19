@@ -175,6 +175,33 @@ try {
     console.log(`Checked ${count} stars at ${width} × ${height}`);
     await page.close();
   }
+
+  // Watch the interval between releasing a real touch and finishing the page
+  // change. Checking only the final position misses a jump back to Home.
+  const phone = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true});
+  await phone.goto('http://127.0.0.1:4397/');
+  const touch = await phone.context().newCDPSession(phone);
+  const about = phone.locator('#nav-about');
+  const {x,y,width,height} = await about.boundingBox();
+  const point = {x:x+width/2,y:y+height/2};
+  for (const type of ['touchCancel','touchEnd']) {
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await phone.waitForSelector('#nav-about[data-highlight]');
+    if (type === 'touchEnd') await about.evaluate(link => {
+      window.lostHighlight = false;
+      new MutationObserver(() => { window.lostHighlight = true; })
+        .observe(link,{attributes:true,attributeFilter:['data-highlight']});
+    });
+    await touch.send('Input.dispatchTouchEvent',{type,touchPoints:[]});
+    if (type === 'touchCancel') {
+      await phone.waitForSelector('[data-nav=home][data-highlight]');
+    } else {
+      await phone.waitForSelector('#nav-about[aria-current][data-highlight]');
+      assert.equal(await phone.evaluate(() => window.lostHighlight), false, 'Navbar bounced on touch release');
+    }
+  }
+  await phone.close();
+  console.log('Checked mobile navigation on tap and cancellation');
 } finally {
   await browser.close();
 }

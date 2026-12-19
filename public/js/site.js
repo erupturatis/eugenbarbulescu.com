@@ -6,22 +6,49 @@ const background = document.querySelectorAll('body > main, #sitefoot');
 const nav = header.querySelector('nav');
 const navStar = nav.querySelector('.nav-star');
 const navLinks = nav.querySelectorAll('a');
+let pendingNav = null;
 function syncNav() {
   // Preview one destination without changing which page is current.
-  const link = nav.querySelector('a[data-pressed]') || nav.querySelector('a.tracking') || nav.querySelector('a.on');
+  const current = nav.querySelector('a.on');
+  if (pendingNav === current) pendingNav = null;
+  const link = nav.querySelector('a[data-pressed]') || pendingNav || nav.querySelector('a.tracking') || current;
   for (const item of navLinks) item.toggleAttribute('data-highlight', item === link);
-  navStar.hidden = !link;
-  if (!link) return;
+  if (!link) {
+    navStar.hidden = true;
+    return;
+  }
   const rect = link.getBoundingClientRect();
   const x = rect.left - nav.getBoundingClientRect().left + rect.width / 2;
   navStar.style.transform = `translateX(${x}px)`;
+  navStar.hidden = false;
 }
-new MutationObserver(syncNav).observe(nav, {
+// A tap releases its pressed state just before click. Render both together
+// so the old page never gets a frame between the press and the navigation.
+let navFrame;
+new MutationObserver(() => {
+  cancelAnimationFrame(navFrame);
+  navFrame = requestAnimationFrame(syncNav);
+}).observe(nav, {
   subtree:true, attributes:true, attributeFilter:['class','data-pressed']
 });
 const linkSizes = new ResizeObserver(syncNav);
 for (const link of navLinks) linkSizes.observe(link);
 syncNav();
+
+// Record the destination before Home/About handles the click and starts its fade.
+nav.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  pendingNav = e.target.closest('a[data-nav]');
+  syncNav();
+});
+function cancelPendingNav() {
+  if (!pendingNav) return;
+  pendingNav = null;
+  syncNav();
+}
+for (const type of ['pointerdown','keydown','popstate','pageshow']) {
+  addEventListener(type, cancelPendingNav, true);
+}
 
 function highlight(link = null) {
   header.querySelector('a.tracking')?.classList.remove('tracking');
