@@ -468,7 +468,11 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = e.target.closest('.north, #site-nav a[data-nav]');
     if (!link || link.target || link.hasAttribute('download')) return;
-    if (link !== north && !views[link.dataset.nav]) return;
+    if (link !== north && !views[link.dataset.nav]) {
+      // Don't finish an earlier Home/About swap while Work is loading.
+      if (leaving) stopFade();
+      return;
+    }
     if (link.dataset.nav === document.body.dataset.page) {
       if (leaving) fadeContent(false);
       return;

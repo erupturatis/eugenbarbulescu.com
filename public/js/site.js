@@ -7,6 +7,7 @@ const nav = header.querySelector('nav');
 const navStar = nav.querySelector('.nav-star');
 const navLinks = nav.querySelectorAll('a');
 let pendingNav = null;
+let loadingPage = false;
 function syncNav() {
   // Preview one destination without changing which page is current.
   const current = nav.querySelector('a.on');
@@ -38,10 +39,20 @@ syncNav();
 // Record the destination before Home/About handles the click and starts its fade.
 nav.addEventListener('click', e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  pendingNav = e.target.closest('a[data-nav]');
+  const link = e.target.closest('a[data-nav]');
+  if (!link) return;
+  // An in-page switch won't cancel an earlier full-page navigation by itself.
+  if (loadingPage && link !== pendingNav) {
+    window.stop();
+    loadingPage = false;
+  }
+  pendingNav = link;
   syncNav();
 });
-function cancelPendingNav() {
+function cancelPendingNav(e) {
+  if (e.type === 'pageshow') loadingPage = false;
+  // The next press takes priority. Don't aim at the original tab in between.
+  if (e.type === 'pointerdown' && nav.contains(e.target)) return;
   if (!pendingNav) return;
   pendingNav = null;
   syncNav();
@@ -109,7 +120,19 @@ function arrive({viewTransition}) {
   });
   // Release the browser's snapshot before a second tap becomes a click.
   if (!mobile.matches) return;
-  const interrupt = () => viewTransition.skipTransition();
+  const interrupt = () => {
+    // The snapshot may still be gliding even though the live star has landed.
+    // Hand its visible position back to the live star before retargeting it.
+    const transform = getComputedStyle(document.documentElement, '::view-transition-group(nav-star)').transform;
+    viewTransition.skipTransition();
+    if (!transform || transform === 'none') return;
+    const x = new DOMMatrixReadOnly(transform).m41 - nav.getBoundingClientRect().left - navStar.offsetLeft;
+    navStar.style.transition = 'none';
+    navStar.style.transform = `translateX(${x}px)`;
+    navStar.getBoundingClientRect();
+    navStar.style.removeProperty('transition');
+    syncNav();
+  };
   document.addEventListener('pointerdown', interrupt, {once:true});
   viewTransition.finished.finally(() => document.removeEventListener('pointerdown', interrupt));
 }
@@ -124,6 +147,8 @@ document.addEventListener('click', e => {
       a.search === location.search && !a.hash && !location.hash) {
     e.preventDefault();
     scrollTo({top:0,behavior:calm.matches ? 'instant' : 'smooth'});
+  } else if (nav.contains(a)) {
+    loadingPage = true;
   }
 });
 

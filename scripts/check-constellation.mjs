@@ -200,8 +200,24 @@ try {
       assert.equal(await phone.evaluate(() => window.lostHighlight), false, 'Navbar bounced on touch release');
     }
   }
+  // Hold Work in flight while a second tap switches About to Home in place.
+  const work = await phone.locator('[data-nav=work]').boundingBox();
+  const home = await phone.locator('[data-nav=home]').boundingBox();
+  const isWork = req => req.isNavigationRequest() && new URL(req.url()).pathname === '/work/';
+  await phone.route('**/work/', route => {
+    if (!isWork(route.request())) return route.continue();
+    // Leave the document request paused until the browser cancels it.
+  });
+  const started = phone.waitForRequest(isWork, {timeout:5000});
+  await phone.touchscreen.tap(work.x+work.width/2,point.y);
+  await started;
+  const cancelled = phone.waitForEvent('requestfailed', {predicate:isWork, timeout:5000});
+  await phone.touchscreen.tap(home.x+home.width/2,point.y);
+  await cancelled;
+  await phone.waitForSelector('[data-nav=home][aria-current][data-highlight]');
+  assert.equal(new URL(phone.url()).pathname, '/', 'An earlier request replaced the last tap');
   await phone.close();
-  console.log('Checked mobile navigation on tap and cancellation');
+  console.log('Checked mobile navigation on tap, cancellation and rapid retargeting');
 } finally {
   await browser.close();
 }

@@ -59,7 +59,7 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   box-shadow:0 0 5px 1px #e6ecff,0 0 14px 4px #739bff99;
 }
 @media (prefers-reduced-motion:no-preference) {
-  .nav-star {transition:transform .245s cubic-bezier(.22,.74,.24,1)}
+  .nav-star {transition:transform var(--star-travel,.245s) cubic-bezier(.22,.74,.24,1)}
 }
 @media (width > 800px) {
   .bar {
@@ -70,7 +70,7 @@ a[data-pressed]:not(.north),.caption label[data-pressed] {color:white;text-shado
   .bar .mobile-home {display:none}
 }
 @media (max-width:800px) {
-  :root {--header:64px}
+  :root {--header:64px;--star-travel:.16s}
   .bar > .profiles,.bar .desktop-name {display:none}
   .bar::before {
     inset:0 0 -10px;opacity:1;
@@ -168,7 +168,7 @@ body[data-page=about] .north .mist {opacity:.5;top:-58px}
 @view-transition {navigation:auto}
 @media (prefers-reduced-motion:no-preference) {
   .nav-star {view-transition-name:nav-star}
-  ::view-transition-group(nav-star) {animation-duration:.245s;animation-timing-function:cubic-bezier(.22,.74,.24,1)}
+  ::view-transition-group(nav-star) {animation-duration:var(--star-travel,.245s);animation-timing-function:cubic-bezier(.22,.74,.24,1)}
   .bar {view-transition-name:site-bar}
   /* Flatten the sky with its page. A separate transition layer would
      put the stars in front of opaque text and the constellation. */
