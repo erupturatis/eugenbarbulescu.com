@@ -93,6 +93,7 @@ jobs:
           node scripts/check-counts.mjs
           npx --no-install wrangler deploy --dry-run
       - name: Install Chromium for the lesson and layout checks
+        id: browser
         run: ../linear-algebra-playground/node_modules/.bin/playwright-core install --with-deps --only-shell chromium
       - name: Check the standalone build
         timeout-minutes: 5
@@ -105,6 +106,7 @@ jobs:
           for suite in orbit linked-plots handles; do node "tests/$suite-browser.mjs"; done
           URL=http://127.0.0.1:5173/ node tests/lessons-browser.mjs
       - name: Check the embedded playground in Chromium
+        if: "!cancelled() && steps.browser.outcome == 'success'"
         # The plane check needs the development hook. Release 4397 before serving dist.
         timeout-minutes: 5
         run: |
@@ -119,6 +121,7 @@ jobs:
           done
           exit "$status"
       - name: Check constellation motion and labels in Chrome
+        if: "!cancelled() && steps.browser.outcome == 'success'"
         run: |
           python3 -m http.server 4397 --bind 127.0.0.1 --directory dist &
           server=$!
@@ -127,13 +130,14 @@ jobs:
           node scripts/check-constellation.mjs
           node ../linear-algebra-playground/tests/lessons-browser.mjs
       - name: Skip a superseded pair
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: current
         env:
+          SITE_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ secrets.PLAYGROUND_READ_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          site=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          site=$(GH_TOKEN="$SITE_TOKEN" gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           lab=$(gh api "repos/$LAB_REPO/git/ref/heads/main" --jq .object.sha)
           if [[ "$site" == "$(cat dist/website-version.txt)" && "$lab" == "$(cat dist/playground-version.txt)" ]]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
