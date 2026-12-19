@@ -15,6 +15,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /playground-version.txt
   Cache-Control: no-store
+  X-Robots-Tag: noindex
+/website-version.txt
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
 /sitemap-state.json
   Cache-Control: no-store
   X-Robots-Tag: noindex
