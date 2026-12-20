@@ -18,6 +18,7 @@ const SITE = (process.env.SITE_URL ?? (process.env.NODE_ENV === 'production'
   : undefined)) || undefined;
 const redirects = {
   '/lab/': '/work/linear-algebra/',
+  '/work/hyper/': '/work/#hyper',
   '/work/msft/': '/work/#msft',
   '/work/analog/': '/work/#analog',
   '/work/navi/': '/work/#navi',

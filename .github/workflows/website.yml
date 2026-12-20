@@ -128,6 +128,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --fail --retry 5 --retry-connrefused --silent --show-error http://127.0.0.1:4397/ -o /dev/null
           node scripts/check-constellation.mjs
+          node scripts/check-bookshelf.mjs
           node ../linear-algebra-playground/tests/lessons-browser.mjs
       - name: Skip a superseded pair
         if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

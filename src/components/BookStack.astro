@@ -32,36 +32,51 @@ function visibleArea(index: number) {
   return `M-214 -3H${left}V.42H${right}l${above.depth} ${-above.rise}V-3H214V${height + 1}H-214Z`;
 }
 ---
-<nav class="stack" aria-label="Jump to a book">
-  <svg viewBox={`0 0 214 ${y + 10}`} fill="none" stroke="#9eb7f9" stroke-linejoin="round" stroke-linecap="round">
-    <g transform="translate(22 5)" aria-hidden="true">
-      <path d="M85 100Q66 82 24 84L15 91Q52 89 85 105Q118 89 155 91L146 84Q104 82 85 100Z" />
-      <path d="M24 84L32 75Q65 72 85 99Q105 72 138 75L146 84M32 75L40 66Q70 68 85 99Q100 68 130 66L138 75" />
-      <path d="M85 85Q80 66 66 52L91 40L108 50L120 22" stroke-dasharray="2 4" />
-      <g fill="#c6d9ff" stroke="none">
-        <circle cx="66" cy="52" r="2"/><circle cx="108" cy="50" r="1.7"/><circle cx="120" cy="22" r="2"/>
-        <circle cx="51" cy="30" r="1.4"/><circle cx="76" cy="15" r="1"/><circle cx="142" cy="47" r="1.2"/>
-        <path class="spark" d="M91 26Q91 40 104 40Q91 40 91 54Q91 40 78 40Q91 40 91 26"/>
-      </g>
-    </g>
-    {spines.map(({ id, title, x, y, width, height, depth, rise }, i) => (
-      <a href={`#${id}`} aria-label={`Jump to ${title}`} transform={`translate(${x} ${y})`}>
-        {i > 0 && <clipPath id={`edge-${id}`}><path d={visibleArea(i)} /></clipPath>}
-        <g clip-path={i > 0 ? `url(#edge-${id})` : undefined}>
-          <path class="cover" d={`M0 0l${depth} ${-rise}h${width}l${-depth} ${rise}Z`} />
-          <path class="side" d={`M${width} 0l${depth} ${-rise}v${height}l${-depth} ${rise}Z`} />
-          <rect width={width} height={height} />
-          {height > 8 && <path opacity=".6" d={`M5 0v${height}M${width-5} 0v${height}`} />}
+<nav id="book-stack" class="stack" aria-label="Jump to a book">
+  <div class="spines" style={`--min-height:${(y + 10) * 5 / 6}px`}>
+    <svg viewBox={`0 0 214 ${y + 10}`} fill="none" stroke="#9eb7f9" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(22 5)" aria-hidden="true">
+        <path d="M85 100Q66 82 24 84L15 91Q52 89 85 105Q118 89 155 91L146 84Q104 82 85 100Z" />
+        <path d="M24 84L32 75Q65 72 85 99Q105 72 138 75L146 84M32 75L40 66Q70 68 85 99Q100 68 130 66L138 75" />
+        <path d="M85 85Q80 66 66 52L91 40L108 50L120 22" stroke-dasharray="2 4" />
+        <g fill="#c6d9ff" stroke="none">
+          <circle cx="66" cy="52" r="2"/><circle cx="108" cy="50" r="1.7"/><circle cx="120" cy="22" r="2"/>
+          <circle cx="51" cy="30" r="1.4"/><circle cx="76" cy="15" r="1"/><circle cx="142" cy="47" r="1.2"/>
+          <path class="spark" d="M91 26Q91 40 104 40Q91 40 91 54Q91 40 78 40Q91 40 91 26"/>
         </g>
-      </a>
-    ))}
-    <path d={`M4 ${y}H210`} opacity=".6" aria-hidden="true" />
-  </svg>
+      </g>
+      {spines.map(({ id, title, x, y, width, height, depth, rise }, i) => (
+        <a href={`#${id}`} aria-label={`Jump to ${title}`} transform={`translate(${x} ${y})`}>
+          {i > 0 && <clipPath id={`edge-${id}`}><path d={visibleArea(i)} /></clipPath>}
+          <g clip-path={i > 0 ? `url(#edge-${id})` : undefined}>
+            <path class="cover" d={`M0 0l${depth} ${-rise}h${width}l${-depth} ${rise}Z`} />
+            <path class="side" d={`M${width} 0l${depth} ${-rise}v${height}l${-depth} ${rise}Z`} />
+            <rect width={width} height={height} />
+            {height > 8 && <path opacity=".6" d={`M5 0v${height}M${width-5} 0v${height}`} />}
+          </g>
+        </a>
+      ))}
+      <path d={`M4 ${y}H210`} opacity=".6" aria-hidden="true" />
+    </svg>
+  </div>
   <div class="preview" aria-hidden="true"></div>
 </nav>
 <style>
-  .stack {position:relative;width:100%;margin-top:28px}
-  /* The column sets the scale. The viewBox grows by one spine per book. */
+  .stack {position:relative;width:100%}
+  .preview {font-size:14px;line-height:1.4;color:var(--soft);text-wrap:balance;text-align:center}
+  @media (width > 780px) {
+    .stack {flex:1;min-height:0;display:flex;flex-direction:column;margin-top:12px}
+    .spines {
+      flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;
+      scrollbar-width:thin;scrollbar-color:#354261 transparent;
+    }
+    /* Keep even the thinnest (6 unit) spine at least 5px tall. */
+    .spines svg {max-height:max(100%,var(--min-height));margin:auto}
+    .preview {flex:none;height:4.2em;margin-top:4px}
+  }
+  @media (width > 780px) and (height < 570px) {
+    .stack {margin-top:0}
+  }
   svg {display:block;width:100%;height:auto;overflow:visible}
   .spark {fill:white;filter:drop-shadow(0 0 5px #9fbaff) drop-shadow(0 0 13px #95afff)}
   a {
@@ -75,16 +90,12 @@ function visibleArea(index: number) {
   a:is(.lit,:focus-visible) .side {fill:#6381b8;stroke-opacity:1}
   a.dim {opacity:.22}
   a.lit, a:focus-visible {fill:#adcbff;stroke:white;filter:drop-shadow(0 0 3px #729eff);opacity:1}
-  .preview {
-    position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
-    width:min(125%,320px);font-size:14px;line-height:1.4;color:var(--soft);text-wrap:balance;text-align:center;
-  }
   @media(max-width:780px) {
-    .stack {order:3;max-width:275px;margin:50px auto 0}
-    .preview {bottom:100%;top:auto;width:100%}
-  }
-  .stack.tall .preview:not(:empty) {
-    top:var(--spine-top);bottom:auto;transform:translate(-50%,calc(-100% - 10px));
-    background:var(--night);padding:4px 8px;pointer-events:none;
+    .stack {order:3;max-width:275px;margin:50px auto 0;scroll-margin-top:94px}
+    .preview {position:absolute;bottom:100%;width:100%}
+    .stack.tall .preview:not(:empty) {
+      top:var(--spine-top);bottom:auto;transform:translateY(calc(-100% - 10px));
+      background:var(--night);padding:4px 8px;pointer-events:none;
+    }
   }
 </style>

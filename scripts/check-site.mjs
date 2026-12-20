@@ -70,6 +70,11 @@ for (const [from, rule] of rules) {
 assert.deepEqual(rules.get('/lab/'), { target: '/work/linear-algebra/', status: 301 });
 assert.deepEqual(rules.get('/blog/'), { target: '/work/', status: 302 });
 
+assert.deepEqual(rules.get('/work/hyper/'), { target: '/work/#hyper', status: 301 });
+const hyperPaper = 'https://arxiv.org/pdf/2504.05349';
+assert.deepEqual([...docs.get('/work/').querySelectorAll('#hyper a')].map(a => a.getAttribute('href')), [hyperPaper]);
+assert.equal(docs.get('/').querySelector('[data-key="hyper"] .star-link')?.getAttribute('href'), hyperPaper);
+
 const drafts = new Set();
 for (const { key, article, story, href, paper, link, when, role } of JSON.parse(read('src/data/work.json'))) {
   const row = docs.get('/work/').getElementById(key);
@@ -155,7 +160,6 @@ for (const [path, doc] of docs) {
     assert.deepEqual(links.map(a => a.getAttribute('href')), entity.mainEntity.itemListElement.map(entry => entry.item.url));
     assert(links.every(link => link.getAttribute('target') === '_blank'), 'Book links should open separately');
   }
-  if (path === '/work/hyper/') assert.equal(entity.mainEntity?.['@type'], 'ScholarlyArticle', 'Missing research metadata on ' + path);
   if (path.startsWith('/work/') && path !== '/work/') {
     const trail = graph.find(item => item['@type'] === 'BreadcrumbList')?.itemListElement;
     assert.deepEqual(trail?.map(item => [item.position, item.item]), [[1, origin + '/work/'], [2, url]]);

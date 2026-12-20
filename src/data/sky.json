@@ -167,8 +167,8 @@
       "label": "Explore NavigoLearn"
     },
     "hyper": {
-      "href": "/work/hyper/",
-      "label": "About the paper"
+      "href": "https://arxiv.org/pdf/2504.05349",
+      "label": "Read paper"
     },
     "playground": {
       "href": "/work/linear-algebra/",

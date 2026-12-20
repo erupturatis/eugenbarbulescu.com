@@ -32,7 +32,10 @@ const jsonld = {
   <main id="pages">
     <div class="page wrap" id="bookshelf">
       <div class="intro">
-        <BackLink to="about" />
+        <div class="shelf-links">
+          <BackLink to="about" />
+          <a class="jump" href="#book-stack">Jump to shelf ↓</a>
+        </div>
         <h1>Bookshelf</h1>
         <BookStack books={books} />
       </div>
@@ -73,9 +76,23 @@ const jsonld = {
 <style>
   #bookshelf, :global(body[data-page=bookshelf] #sitefoot .wrap) {max-width:calc(946px + 2 * var(--inset))}
   #bookshelf {display:grid;grid-template-columns:29% 1fr;gap:10%;align-items:start;padding-top:calc(var(--header) + 12px)}
-  .intro {position:sticky;top:calc(var(--header) + 12px);text-align:center}
+  .intro {text-align:center}
+  .jump {display:none}
   @media (width > 780px) {
-    .library {margin-top:44px}
+    /* The list and footer use page scroll. Only the drawing can scroll on the left. */
+    :global(body[data-page=bookshelf]) {display:flex;flex-direction:column;min-height:100dvh}
+    #bookshelf {container-type:inline-size}
+    .intro {
+      position:fixed;top:calc(var(--header) + 12px);bottom:12px;width:29cqw;
+      display:flex;flex-direction:column;
+    }
+    .library {grid-column:2;margin-top:44px}
+    :global(body[data-page=bookshelf] #sitefoot .sf-base) {margin-left:39%}
+    :global(body[data-page=bookshelf] #sitefoot) {margin-top:auto;z-index:0}
+  }
+  @media (width > 780px) and (height < 570px) {
+    .intro {top:var(--header);bottom:4px}
+    .intro h1 {font-size:28px}
   }
   h1 {font-size:clamp(40px,4.4vw,50px);font-weight:300;letter-spacing:-.033em;line-height:1.13;margin:0}
   .library {background:var(--night);box-shadow:0 0 30px 12px var(--night)}
@@ -108,11 +125,15 @@ const jsonld = {
   li a:is(:hover,:focus-visible,:target,.lit) .title {color:var(--lesson)}
   li a:target {background:#0e1526;box-shadow:12px 0 #0e1526,-12px 0 #0e1526,-14px 0 var(--acc)}
   p {color:var(--mute);font-size:16px}
-  .intro:has(:global(.stack.tall)) {position:static}
   @media(max-width:780px) {
     #bookshelf {display:flex;flex-direction:column;gap:0;align-items:stretch}
     .intro {display:contents;text-align:left}
-    .intro :global(.back-link) {align-self:flex-start}
+    .shelf-links {
+      position:sticky;top:var(--header);z-index:2;display:flex;align-items:center;
+      justify-content:space-between;background:var(--night);box-shadow:0 0 12px 6px var(--night);
+    }
+    .jump {display:flex;align-items:center;min-height:44px;font:400 12px var(--mono);color:#a7bfff}
+    li a {scroll-margin-top:max(56px,35svh - var(--header))}
     h1 {font-size:38px;margin-bottom:20px}
     kbd {display:none}
     .title {font-size:17px}

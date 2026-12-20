@@ -16,13 +16,6 @@ const jsonld = {
     {
       '@type': 'WebPage', url, name: p.title, description: p.oneLiner, author: author(site),
       isPartOf: { '@id': new URL('/#website', site).href },
-      ...(p.key === 'hyper' && {
-        mainEntity: {
-          '@type': 'ScholarlyArticle', name: p.title, headline: 'Hyperflux: Pruning Reveals Importance',
-          url: 'https://arxiv.org/abs/2504.05349', identifier: 'arXiv:2504.05349',
-          author: [author(site), { '@type': 'Person', name: 'Antonio Alexoaie' }, { '@type': 'Person', name: 'Lucian Busoniu' }],
-        },
-      }),
     },
     workTrail(site, p.title, url),
   ],

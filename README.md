@@ -1,8 +1,8 @@
 # Eugen — personal site
 
 The night-sky site, built as plain HTML pages with [Astro](https://astro.build) and
-served from Cloudflare. Every page has its own address (`/about/`, `/work/hyper/`,
-`/work/msft/` …), with static HTML for the articles and project pages. The interactive playground at [Work → Linear algebra playground](https://eugenbarbulescu.com/work/linear-algebra/) uses React and runs in the browser.
+served from Cloudflare. Every page has its own address (`/about/`, `/work/`,
+`/blog/analogmind/` …), with static HTML for the articles and project pages. The interactive playground at [Work → Linear algebra playground](https://eugenbarbulescu.com/work/linear-algebra/) uses React and runs in the browser.
 
 ## Run it on your computer
 
@@ -53,7 +53,7 @@ In fresh sessions from the parent and each repository, check that `project-inten
 
 Run `npm test && npm run check:lab` for playground unit tests and types. Run `npm run build && npm run check:site` for the site and `node scripts/check-counts.mjs` for counter and dashboard changes.
 
-For integration changes, run the [embedded browser checks](https://github.com/erupturatis/linear-algebra-playground#browser-checks) against Astro dev. Stop it before serving `dist/` on 4397 for [the constellation check](scripts/check-constellation.mjs). The [workflow](.github/workflows/website.yml) requires both the standalone demo and embedded browser tests to pass before release.
+For integration changes, run the [embedded browser checks](https://github.com/erupturatis/linear-algebra-playground#browser-checks) against Astro dev. Stop it before serving `dist/` on 4397 for [the constellation check](scripts/check-constellation.mjs) and [bookshelf navigation check](scripts/check-bookshelf.mjs). The [workflow](.github/workflows/website.yml) requires both the standalone demo and embedded browser tests to pass before release.
 
 ## Content
 

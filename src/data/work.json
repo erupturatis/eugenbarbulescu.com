@@ -26,17 +26,11 @@
     "key": "hyper",
     "title": "Hyperflux",
     "resourceLabel": "Read paper",
-    "storyLabel": "About the research",
     "role": "Research paper",
     "oneLiner": "What can pruning a neural network tell us about which weights matter?",
-    "story": [
-      "A neural network can lose many of its weights and still make good predictions. Which ones can it afford to lose?",
-      "In Hyperflux, we use the pruning process itself to reveal how important each weight is. We study what happens to individual weights and how those changes add up across the network.",
-      "We also developed a way to control how many weights remain at the end of training. That lets us compare methods at the same level of sparsity."
-    ],
     "link": {
       "label": "Read the paper",
-      "url": "https://drive.google.com/file/d/1nY62TsHirjNexUgH7XbHU4hWkUknJD7U/view?usp=sharing"
+      "url": "https://arxiv.org/pdf/2504.05349"
     }
   },
   {

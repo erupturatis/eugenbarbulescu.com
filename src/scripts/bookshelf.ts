@@ -8,14 +8,18 @@ const shortcut = search.querySelector('kbd')!;
 const resultStatus = shelf.querySelector<HTMLElement>('[role=status]')!;
 const empty = shelf.querySelector<HTMLParagraphElement>('.library p')!;
 
-// A stack taller than the available space must scroll with the page.
+// Leave touch scrolling native when the drawing itself needs to scroll.
+const spines = stack.querySelector<HTMLElement>('.spines')!;
+const bar = document.querySelector<HTMLElement>('.bar')!;
+const links = shelf.querySelector<HTMLElement>('.shelf-links')!;
+const narrow = matchMedia('(max-width:780px)');
 function fitStack() {
-  const intro = shelf.querySelector<HTMLElement>('.intro')!;
-  const header = document.querySelector<HTMLElement>('.bar')!;
-  const height = intro.offsetHeight || stack.offsetHeight;
-  stack.classList.toggle('tall', height + header.offsetHeight + 96 > window.innerHeight);
+  const tall = narrow.matches
+    ? stack.offsetHeight + bar.offsetHeight + links.offsetHeight + 50 > window.innerHeight
+    : spines.scrollHeight > spines.clientHeight;
+  stack.classList.toggle('tall', tall);
 }
-new ResizeObserver(fitStack).observe(stack);
+new ResizeObserver(fitStack).observe(spines);
 window.addEventListener('resize', fitStack);
 fitStack();
 
@@ -42,7 +46,7 @@ function highlight(book?: Book, showTitle = false) {
   book?.spine.classList.add('lit');
   book?.link.classList.add('lit');
   preview.textContent = showTitle && book ? book.title : '';
-  if (showTitle && book && stack.classList.contains('tall')) {
+  if (showTitle && book && narrow.matches && stack.classList.contains('tall')) {
     const top = book.spine.getBoundingClientRect().top - stack.getBoundingClientRect().top;
     preview.style.setProperty('--spine-top', top + 'px');
   }
