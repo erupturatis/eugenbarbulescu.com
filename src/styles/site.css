@@ -73,9 +73,7 @@ html,body{margin:0;background:#05070D;overflow-x:hidden}body{overflow-x:clip;ove
   #blog .bl-yr::before{left:-33px}#blog .bl-e .bl-s{left:-33px}#blog .bl-e.bl-big .bl-s{left:-35.5px}
 }
 /* ---- post template ---- */
-#post .bl-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:20px;font-size:var(--t-small);color:var(--dim)}
-#post .bl-back:hover{color:#fff}
-#post .bl-head{display:flex;flex-direction:column;gap:16px;max-width:820px;margin-bottom:32px}
+#post .bl-head{display:flex;flex-direction:column;gap:16px;max-width:820px;margin:20px 0 32px}
 #post .bl-head h1{margin:0;font-weight:300;font-size:var(--t-display);line-height:1.06;letter-spacing:-.025em;color:#fff;text-wrap:balance}
 #post .bl-art{max-width:100%;font-size:var(--reading-size);line-height:1.75;color:var(--soft)}
 #post .bl-art>*{margin:0 0 1.35em}

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import BackLink from '../components/BackLink.astro';
 import BookStack from '../components/BookStack.astro';
 import shelves from '../data/books.json';
 import { SITE } from '../data/site.js';
@@ -31,6 +32,7 @@ const jsonld = {
   <main id="pages">
     <div class="page wrap" id="bookshelf">
       <div class="intro">
+        <BackLink to="about" />
         <h1>Bookshelf</h1>
         <BookStack books={books} />
       </div>
@@ -70,8 +72,11 @@ const jsonld = {
 
 <style>
   #bookshelf, :global(body[data-page=bookshelf] #sitefoot .wrap) {max-width:calc(946px + 2 * var(--inset))}
-  #bookshelf {display:grid;grid-template-columns:29% 1fr;gap:10%;align-items:start}
-  .intro {position:sticky;top:calc(var(--header) + 32px);text-align:center}
+  #bookshelf {display:grid;grid-template-columns:29% 1fr;gap:10%;align-items:start;padding-top:calc(var(--header) + 12px)}
+  .intro {position:sticky;top:calc(var(--header) + 12px);text-align:center}
+  @media (width > 780px) {
+    .library {margin-top:44px}
+  }
   h1 {font-size:clamp(40px,4.4vw,50px);font-weight:300;letter-spacing:-.033em;line-height:1.13;margin:0}
   .library {background:var(--night);box-shadow:0 0 30px 12px var(--night)}
   .search:not([hidden]) {
@@ -110,6 +115,7 @@ const jsonld = {
   @media(max-width:780px) {
     #bookshelf {display:flex;flex-direction:column;gap:0;align-items:stretch}
     .intro {display:contents;text-align:left}
+    .intro :global(.back-link) {align-self:flex-start}
     h1 {font-size:38px;margin-bottom:20px}
     kbd {display:none}
     .title {font-size:17px}

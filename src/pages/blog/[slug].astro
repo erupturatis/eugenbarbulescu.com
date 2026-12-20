@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/BackLink.astro';
 import { POSTS, postParts } from '../../lib/blog.js';
 import { PROJECTS } from '../../lib/work.js';
 import { author, workTrail } from '../../lib/seo.js';
@@ -35,7 +36,7 @@ const jsonld = p && {
   <main id="pages">
     <section class="pg" id="post">
       <div class="page wrap reading">
-        <a class="bl-back" href="/work/">← All work</a>
+        <BackLink to="work" />
         <header class="bl-head hl">
           {p?.tags[0] && <p class="eyebrow bl-tag">{p.tags[0]}</p>}
           <h1 class="bl-title">{p?.title ?? project.title}</h1>

@@ -1,0 +1,45 @@
+---
+interface Props {
+  to: 'about' | 'work';
+}
+const { to } = Astro.props;
+---
+<a class="back-link" href={`/${to}/`}>
+  <span aria-hidden="true">←</span> Back to {to === 'about' ? 'About' : 'Work'}
+</a>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('.back-link')!;
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const nav = window.navigation;
+    if (!nav?.currentEntry) return;
+
+    // Skip book fragments. Revisit the parent only if it was the way in,
+    // so the browser restores the reader's scroll position and focus.
+    const entries = nav.entries();
+    for (let i = nav.currentEntry.index - 1; i >= 0; i--) {
+      const { url, key } = entries[i];
+      if (!url) return;
+      const path = new URL(url).pathname;
+      if (path === location.pathname) continue;
+      if (path !== link.pathname) return;
+      event.preventDefault();
+      nav.traverseTo(key);
+      return;
+    }
+  });
+</script>
+
+<style>
+  .back-link {
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    color:#a7bfff;font:400 12px/1.6 var(--mono);
+    letter-spacing:.14em;text-transform:uppercase;
+  }
+  span {font:400 18px/1 var(--sans);transition:translate .2s}
+  .back-link:is(:hover,:focus-visible) {color:var(--ink)}
+  @media (prefers-reduced-motion:no-preference) {
+    .back-link:is(:hover,:focus-visible) span {translate:-3px}
+  }
+</style>
