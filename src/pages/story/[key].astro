@@ -8,5 +8,7 @@ export function getStaticPaths() {
 }
 
 const key = Astro.params.key === 'col' ? 'grad' : Astro.params.key;
-return Astro.redirect(sky.links[key]?.href ?? '/#star-' + key, 301);
+// External projects still have a local story in the constellation.
+const href = sky.links[key]?.href;
+return Astro.redirect(href?.startsWith('/') ? href : '/#star-' + key, 301);
 ---

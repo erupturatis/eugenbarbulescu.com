@@ -162,6 +162,10 @@
     ]
   ],
   "links": {
+    "navi": {
+      "href": "https://navigolearn.eugenbarbulescu.com/",
+      "label": "Explore NavigoLearn"
+    },
     "hyper": {
       "href": "/work/hyper/",
       "label": "About the paper"
