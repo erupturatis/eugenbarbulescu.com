@@ -23,8 +23,8 @@ body[data-page=home] #app {
   --diam:6px;--colour:#d2dffc;--light:#bed0ff;
   --label-max:min(246px,25cqw);
 }
-.node.chapter {--diam:12px;--colour:#f4f7ff;--light:#e2ebff}
-.node.insight {--label-max:180px;--colour:#9db6ff;--light:#89a7ff}
+.node[data-tier="1"] {--diam:12px;--colour:#f4f7ff;--light:#e2ebff}
+.node[data-tier="2"] {--diam:9px;--colour:#e3ebff}
 .point {
   position:absolute;top:-22px;left:-22px;display:grid;place-items:center;
   cursor:pointer;appearance:none;border:0;background:none;
@@ -38,7 +38,7 @@ body[data-page=home] #app {
              0 0 19px 4px color-mix(in srgb,var(--light) 26%,transparent);
   transition:opacity .32s,transform .28s;
 }
-.chapter .point i {box-shadow:0 0 9px 3px #dce7ffaf,0 0 28px 8px #8fa8ff52}
+[data-tier="1"] .point i {box-shadow:0 0 9px 3px #dce7ffaf,0 0 28px 8px #8fa8ff52}
 .point::after {
   content:"";position:absolute;inset:7px;
   border:1px dashed #afc1f5;border-radius:50%;
@@ -75,8 +75,7 @@ body[data-page=home] #app {
   opacity:var(--visibility,1);visibility:visible;pointer-events:auto;
   transition:opacity .32s;
 }
-.node.chapter .caption {font-size:clamp(16px,1.22vw,18px);font-weight:370;letter-spacing:-.012em}
-.node.insight .caption {color:#b4c7ff}
+.node[data-tier="1"] .caption {font-size:clamp(16px,1.22vw,18px);font-weight:370;letter-spacing:-.012em}
 .node.primary {z-index:3}
 .caption-shade {
   position:absolute;inset:0;z-index:-1;width:1px;height:1px;
@@ -84,8 +83,6 @@ body[data-page=home] #app {
 }
 .node.primary label {color:white}
 .node.linked .caption {color:#c6cfe7}
-.node.linked.insight .caption {color:#acbef7}
-.node.primary.insight label {color:#c1d1ff}
 .caption small {display:block;font:360 11.5px/1.55 var(--mono);letter-spacing:.015em;color:#9daac7;margin-top:3px}
 .more {
   position:absolute;left:0;top:100%;width:max-content;max-width:var(--label-max);
@@ -97,22 +94,17 @@ body[data-page=home] #app {
 .more p {margin:0;padding-top:6px;text-wrap:pretty}
 .more .star-link {display:inline-flex;align-items:center;min-height:42px;font-size:14px;color:#b1c6ff;text-wrap:balance}
 .more .star-link:hover {color:white;text-shadow:0 0 12px #9cbaffad}
-/* Leave the star below the reading caption clear as both stars move. */
-@media (width > 820px) {
-  .node[data-key=books] .more {display:flex;align-items:center;gap:12px}
-  .node[data-key=books] small {margin-top:0}
-}
 @media (max-width:820px) {
   body[data-page=home] #star-pages {--horizon:clamp(212px,26svh,246px)}
   .star-map {max-width:560px}
   /* Always leave room for the point, its halo and the outer gutter. */
   .node {--label-max:min(218px,var(--caption-space) - 40px)}
   .node:is([data-key=eeml],[data-key=seerc]) {--label-max:min(200px,40cqw)}
-  /* The two pairs below Hyperflux and College share the width. */
+  /* The two olympiad captions share the width. */
   .node:is([data-key=olm],[data-key=olp]) {--label-max:min(180px,40cqw)}
-  .node.insight {--label-max:min(180px,40cqw,52cqw - 52px)}
-  .chapter .point i {--diam:11px}
-  .node.chapter .caption {font-size:17px;font-weight:400}
+  .node[data-tier="1"] {--diam:11px}
+  .node[data-tier="2"] {--diam:8.5px}
+  .node[data-tier="1"] .caption {font-size:17px;font-weight:400}
 }
 @media (prefers-reduced-motion:no-preference) {
   #star-pages:has(.opening) .north {animation:sky-in .74s both}

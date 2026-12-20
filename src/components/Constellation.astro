@@ -7,28 +7,23 @@ import '../styles/constellation.css';
 //                Desktop              Narrow                Depth
 const positions = [
   ['stealth',    43,    0, 'right',  39,     0, 'right',  0],
-  ['playground', 20,  -86, 'below',  13,  -180, 'right', 55],
+  ['playground', 20, -145, 'below',  13,  -180, 'right', 55],
   ['brait',      87,  -72, 'below',  87,   158, 'left',  64],
-  ['grad',       51,  141, 'left',   64,   330, 'left',   0],
-  ['eeml',       84,  141, 'left',   76,   490, 'below', 32],
-  ['seerc',      10,  303, 'right',  24,   493, 'below', 35],
-  ['msft',       42,  298, 'right',  36,   716, 'right',  0],
+  ['grad',       51,  141, 'left',   71,   330, 'left',   0],
+  ['eeml',       84,  141, 'left',   76,   525, 'below', 32],
+  ['seerc',      10,  303, 'right',  24,   528, 'below', 35],
+  ['msft',       42,  298, 'right',  36,   754, 'right',  0],
   ['icpc24',     29,  462, 'right',  16,   970, 'right', 59],
-  ['papers',     78,  394, 'right',  86,   915, 'left',  52],
   ['hyper',      47,  474, 'right',  32,  1060, 'right',  0],
-  ['books',      17,  529, 'below',  27,  1285, 'below', 53],
-  ['fb',         87,  630, 'below',  79,  1290, 'below', 38],
-  ['analog',     56,  665, 'left',   65,  1460, 'left',   0],
-  ['flus',       21,  704, 'left',   15,  1638, 'right', 57],
-  ['navi',       52,  834, 'left',   66,  1735, 'left',   0],
-  ['viral',      81,  850, 'below',  89,  1880, 'below', 65],
-  ['icpc23',     18,  927, 'left',   11,  1920, 'below', 47],
-  ['col',        42, 1010, 'right',  40,  2050, 'right',  0],
-  ['olp',        77, 1148, 'below',  76,  2230, 'below', 58],
-  ['olm',        22, 1178, 'below',  24,  2254, 'below', 40],
-  ['fl50',       46, 1291, 'left',   35,  2406, 'right',  0],
-  ['aow',        68, 1359, 'right',  77,  2565, 'left',  60],
-  ['jam',        33, 1460, 'right',  40,  2688, 'right',  0],
+  ['flus',       84,  675, 'below',  84,  1320, 'left',  57],
+  ['analog',     56,  686, 'left',   65,  1430, 'left',   0],
+  ['icpc23',     14,  803, 'below',  11,  1600, 'right', 47],
+  ['navi',       46,  858, 'right',  35,  1720, 'right',  0],
+  ['aow',        83, 1010, 'below',  82,  1980, 'left',  60],
+  ['olp',        24, 1050, 'below',  24,  2100, 'below', 58],
+  ['olm',        66, 1140, 'below',  76,  2130, 'below', 40],
+  ['fl50',       42, 1235, 'left',   35,  2300, 'right',  0],
+  ['jam',        52, 1400, 'right',  58,  2490, 'left',   0],
 ];
 ---
   <h1 class="sr-only">Eugen Bărbulescu’s projects and milestones</h1>
@@ -52,9 +47,9 @@ const positions = [
     </svg>
     {positions.map(([key,x,y,side,mx,my,mobileSide,depth]) => {
       const star = sky.stars[key], link = sky.links[key];
-      const main = star.tier === 1;
+      const main = star.tier === 1 || star.onTrail;
       return (
-        <div class:list={['node', main ? 'chapter' : 'satellite', {insight:star.col === 'b'}]}
+        <div class:list={['node', main ? 'chapter' : 'satellite']} data-tier={star.tier}
              data-key={key} data-desktop={side} data-mobile={mobileSide} data-pos={[x,y,mx,my,depth].join(',')}
              style={`--caption-space:${Math.max(mx,100-mx)}cqw`}>
           <button type="button" class="point" id={`point-${key}`} aria-pressed="false"

@@ -96,7 +96,6 @@ html,body{margin:0;background:#05070D;overflow-x:hidden}body{overflow-x:clip;ove
 #post .bl-conn ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px 30px}
 #post .bl-conn a{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px}
 #post .bl-conn a .bl-sm{width:6px;height:6px;border-radius:50%;background:#D5DCF0;box-shadow:0 0 6px 2px rgba(215,225,255,.6)}
-#post .bl-conn a .bl-sm.b{background:var(--acc);box-shadow:0 0 6px 2px rgba(140,170,255,.75)}
 #post .bl-conn a:hover{text-shadow:0 0 10px rgba(205,218,255,.9)}
 #post .bl-pn{max-width:66ch;margin-top:48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 #post .bl-pn a{display:flex;flex-direction:column;gap:6px;min-height:44px;color:#fff;font-size:16px;line-height:1.4}

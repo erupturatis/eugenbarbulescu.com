@@ -2,10 +2,11 @@
 import sky from '../../data/sky.json';
 
 export function getStaticPaths() {
-  return Object.entries(sky.stars).filter(([, star]) => star.tier === 1)
-    .map(([key]) => ({params: {key}}));
+  // These URLs predate the current star sizes and should survive a regrouping.
+  return ['stealth','grad','msft','hyper','analog','navi','col','fl50','jam']
+    .map(key => ({params: {key}}));
 }
 
-const key = Astro.params.key;
+const key = Astro.params.key === 'col' ? 'grad' : Astro.params.key;
 return Astro.redirect(sky.links[key]?.href ?? '/#star-' + key, 301);
 ---

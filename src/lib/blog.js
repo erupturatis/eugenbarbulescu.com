@@ -91,7 +91,7 @@ export function postParts(slug){
     conn: p.conn.map(key => {
       const star = sky.stars[key];
       if (!star) throw new Error(`Unknown star "${key}" in ${slug}`);
-      return `<li><a href="/#star-${esc(key)}"><span class="bl-sm ${star.col === 'b' ? 'b' : ''}" aria-hidden="true"></span>${esc(star.lab)}<span class="mono">${esc(star.date)}</span></a></li>`;
+      return `<li><a href="/#star-${esc(key)}"><span class="bl-sm" aria-hidden="true"></span>${esc(star.lab)}<span class="mono">${esc(star.date)}</span></a></li>`;
     }).join(''),
     pn: (prev ? `<a href="/blog/${esc(prev.slug)}/"><span class="mono">← Older</span>${esc(prev.title)}</a>` : '<span></span>') +
         (next ? `<a href="/blog/${esc(next.slug)}/"><span class="mono">Newer →</span>${esc(next.title)}</a>` : '')

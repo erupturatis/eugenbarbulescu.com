@@ -4,161 +4,110 @@
       "lab": "Founding engineer",
       "date": "Jun 2026 – present",
       "tier": 1,
-      "col": "w",
       "desc": "Stealth startup. More to come."
     },
     "grad": {
-      "lab": "Graduated",
+      "lab": "Computer Engineering graduation",
       "date": "Jul 2026",
       "tier": 1,
-      "col": "w",
-      "desc": "Computer Engineering, Technical University of Cluj-Napoca."
+      "desc": "Technical University of Cluj-Napoca."
     },
     "msft": {
       "lab": "Microsoft internship",
       "date": "Jul – Sep 2025",
       "tier": 1,
-      "col": "w",
       "desc": "I built a search tool to help Azure engineers find fixes from past incidents."
     },
     "hyper": {
       "lab": "Hyperflux",
       "date": "Research paper",
       "tier": 1,
-      "col": "w",
-      "desc": "What can pruning a neural network tell us about which weights matter?"
+      "desc": "I submitted my first paper in February 2025. We used pruning to study which neural network weights matter."
     },
     "analog": {
       "lab": "Analogmind",
       "date": "Jan 2024",
       "tier": 1,
-      "col": "w",
       "desc": "We taught a robot to predict what it would see after each move."
     },
     "navi": {
       "lab": "Navigolearn",
       "date": "Jan 2023",
       "tier": 1,
-      "col": "w",
-      "desc": "My first startup. A place to build and share learning roadmaps."
-    },
-    "col": {
-      "lab": "College",
-      "date": "Oct 2022",
-      "tier": 1,
-      "col": "w",
-      "desc": "Computer Engineering at UTCN, Cluj-Napoca."
+      "desc": "My first startup let people share learning roadmaps. Our August 2023 launch drew about 8,000 visitors."
     },
     "fl50": {
       "lab": "First $50 online",
       "date": "Sep 2019",
-      "tier": 1,
-      "col": "w",
-      "desc": "I earned my first $50 from a job I found online."
+      "tier": 3,
+      "desc": "I earned my first $50 from a job I found online.",
+      "onTrail": true
     },
     "jam": {
       "lab": "First game jam",
       "date": "Nov 2018",
-      "tier": 1,
-      "col": "w",
-      "desc": "This was my first time building a game at a jam."
+      "tier": 3,
+      "desc": "This was my first time building a game at a jam.",
+      "onTrail": true
     },
     "eeml": {
       "lab": "EEML acceptance",
       "date": "Apr 2026",
       "tier": 2,
-      "col": "w",
       "desc": "I was accepted to the Eastern European Machine Learning summer school."
     },
     "brait": {
-      "lab": "BRAIT 2026",
+      "lab": "BRAIT winning paper",
       "date": "Jun 2026",
       "tier": 2,
-      "col": "w",
-      "desc": "I contributed to the winning paper in the Bachelor’s track on Hyperflux."
+      "desc": "I contributed to the winning paper on Hyperflux in the Bachelor’s track."
     },
     "seerc": {
       "lab": "RCPC bronze medal",
       "date": "Oct 2025",
       "tier": 2,
-      "col": "w",
       "desc": "We placed 19th out of 104 teams."
-    },
-    "papers": {
-      "lab": "First paper submission",
-      "date": "Feb 2025",
-      "tier": 3,
-      "col": "w",
-      "desc": ""
     },
     "icpc24": {
       "lab": "ICPC 2024",
       "date": "Nov 2024",
       "tier": 3,
-      "col": "w",
-      "desc": ""
-    },
-    "books": {
-      "lab": "I absolutely love reading books",
-      "date": "Jul 2024",
-      "tier": 3,
-      "col": "b",
       "desc": ""
     },
     "flus": {
       "lab": "Tech freelance gig",
       "date": "Mar 2024",
       "tier": 3,
-      "col": "w",
       "desc": ""
-    },
-    "viral": {
-      "lab": "First commercial launch",
-      "date": "Aug 2023",
-      "tier": 3,
-      "col": "w",
-      "desc": "Navigolearn, ~8,000 visitors"
     },
     "icpc23": {
       "lab": "ICPC 2023",
       "date": "Nov 2023",
       "tier": 3,
-      "col": "w",
       "desc": ""
     },
     "olm": {
       "lab": "National maths olympiad finalist",
       "date": "Mar 2022",
       "tier": 2,
-      "col": "w",
       "desc": ""
     },
     "olp": {
       "lab": "National programming olympiad finalist",
       "date": "Apr 2022",
       "tier": 2,
-      "col": "w",
       "desc": ""
     },
     "aow": {
       "lab": "Age of War AI",
       "date": "Jul 2022",
       "tier": 2,
-      "col": "w",
-      "desc": ""
-    },
-    "fb": {
-      "lab": "Get feedback early or get punched in the face hard later",
-      "date": "Oct 2023",
-      "tier": 3,
-      "col": "b",
       "desc": ""
     },
     "playground": {
       "lab": "Linear Algebra Playground",
-      "date": "",
+      "date": "2026",
       "tier": 2,
-      "col": "w",
       "desc": "Drag a vector and watch how a matrix transforms it."
     }
   },
@@ -166,14 +115,6 @@
     [
       "stealth",
       "playground"
-    ],
-    [
-      "navi",
-      "viral"
-    ],
-    [
-      "col",
-      "icpc23"
     ],
     [
       "icpc23",
@@ -192,40 +133,24 @@
       "stealth"
     ],
     [
-      "books",
-      "hyper"
-    ],
-    [
-      "hyper",
-      "papers"
-    ],
-    [
       "jam",
       "aow"
     ],
     [
       "olm",
-      "col"
+      "olp"
     ],
     [
       "olp",
-      "col"
+      "icpc23"
     ],
     [
       "olm",
       "hyper"
     ],
     [
-      "olp",
-      "seerc"
-    ],
-    [
       "aow",
       "analog"
-    ],
-    [
-      "col",
-      "seerc"
     ],
     [
       "hyper",
@@ -234,21 +159,9 @@
     [
       "hyper",
       "brait"
-    ],
-    [
-      "viral",
-      "fb"
-    ],
-    [
-      "fb",
-      "hyper"
     ]
   ],
   "links": {
-    "books": {
-      "href": "/bookshelf/",
-      "label": "Bookshelf"
-    },
     "hyper": {
       "href": "/work/hyper/",
       "label": "About the paper"

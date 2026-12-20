@@ -353,7 +353,10 @@
     schedule();
   }
   function restore() {
-    select(location.hash.startsWith('#star-') ? byKey.get(location.hash.slice(6)) || null : null,true);
+    // Keep bookmarks for milestones that have been folded into another star.
+    const key = location.hash.startsWith('#star-') ? location.hash.slice(6) : '';
+    const merged = new Map([['col','grad'],['viral','navi'],['papers','hyper']]);
+    select(byKey.get(merged.get(key) ?? key) ?? null,true);
   }
   function preview(s) {
     clearTimeout(pending);
