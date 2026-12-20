@@ -35,7 +35,7 @@ Open [the local playground](http://127.0.0.1:4397/work/linear-algebra/) to test 
 
 The [Astro page](src/pages/work/linear-algebra.astro) mounts the [React component](https://github.com/erupturatis/linear-algebra-playground#website-integration) in the browser. The [file dependency](package.json) links the adjacent source. [Astro](astro.config.mjs) watches it for edits. One website dev server is enough.
 
-The site supplies the theme, **Back to Work**, the homepage link, X and YouTube profiles and a GitHub link to the playground repository. Keep the introduction and article link outside the React island so they remain available without JavaScript. The playground owns [controls and gestures](https://github.com/erupturatis/linear-algebra-playground#controls) as well as [lessons and recording](https://github.com/erupturatis/linear-algebra-playground#record-the-website-playground). Keep local media out of the site.
+The site supplies the theme, **Back to Work**, X and YouTube profiles and a GitHub link to the playground repository. Keep the introduction and article link outside the React island so they remain available without JavaScript. The playground owns [controls and gestures](https://github.com/erupturatis/linear-algebra-playground#controls) as well as [lessons and recording](https://github.com/erupturatis/linear-algebra-playground#record-the-website-playground). Keep local media out of the site.
 
 ## Local agent setup
 
@@ -56,6 +56,10 @@ Run `npm test && npm run check:lab` for playground unit tests and types. Run `np
 For integration changes, run the [embedded browser checks](https://github.com/erupturatis/linear-algebra-playground#browser-checks) against Astro dev. Stop it before serving `dist/` on 4397 for [the constellation check](scripts/check-constellation.mjs). The [workflow](.github/workflows/website.yml) requires both the standalone demo and embedded browser tests to pass before release.
 
 ## Content
+
+### Work links
+
+On [Work](src/pages/work/index.astro), each role sits alongside its dates. The primary action (`resourceLabel`) covers the row and opens the tool, site or paper. A separate `storyLabel` leads to the article or project write-up. Set both labels in [work.json](src/data/work.json). When there is only a write-up, the title opens it. A local `paper` link appears only when the PDF is present under `public/`. Keep drafts and their assets outside that folder.
 
 ### Writing drafts
 

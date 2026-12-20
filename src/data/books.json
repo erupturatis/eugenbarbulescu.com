@@ -275,5 +275,63 @@
         "url": "https://shop.elsevier.com/books/computer-organization-and-design/patterson/978-0-12-374750-1"
       }
     ]
+  },
+  {
+    "subject": "Science fiction · Robot series",
+    "books": [
+      {
+        "title": "I, Robot",
+        "spineMm": [198, 16],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/i-robot-isaac-asimov-9780008279554/"
+      },
+      {
+        "title": "The Caves of Steel",
+        "spineMm": [198, 18],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/the-caves-of-steel-isaac-asimov-9780008277765/"
+      },
+      {
+        "title": "The Naked Sun",
+        "spineMm": [198, 20],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/the-naked-sun-isaac-asimov-9780008277772/"
+      },
+      {
+        "title": "The Robots of Dawn",
+        "spineMm": [198, 27],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/the-robots-of-dawn-isaac-asimov-9780008277789/"
+      },
+      {
+        "title": "Robots and Empire",
+        "spineMm": [198, 28],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/robots-and-empire-isaac-asimov-9780008277796/"
+      }
+    ]
+  },
+  {
+    "subject": "Science fiction · Foundation trilogy",
+    "books": [
+      {
+        "title": "Foundation",
+        "spineMm": [198, 16],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/foundation-the-foundation-trilogy-book-1-isaac-asimov-9780008117498/"
+      },
+      {
+        "title": "Foundation and Empire",
+        "spineMm": [198, 16],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/foundation-and-empire-the-foundation-trilogy-book-2-isaac-asimov-9780008117504/"
+      },
+      {
+        "title": "Second Foundation",
+        "spineMm": [198, 16],
+        "authors": ["Isaac Asimov"],
+        "url": "https://www.harperreach.com/products/second-foundation-the-foundation-trilogy-book-3-isaac-asimov-9780008117511/"
+      }
+    ]
   }
 ]

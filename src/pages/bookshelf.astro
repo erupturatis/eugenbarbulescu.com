@@ -108,10 +108,7 @@ const jsonld = {
   li a:is(:hover,:focus-visible,:target,.lit) .title {color:var(--lesson)}
   li a:target {background:#0e1526;box-shadow:12px 0 #0e1526,-12px 0 #0e1526,-14px 0 var(--acc)}
   p {color:var(--mute);font-size:16px}
-  @media(min-width:781px) and (max-height:520px) {
-    .intro {position:static}
-    .intro :global(svg) {max-height:360px}
-  }
+  .intro:has(:global(.stack.tall)) {position:static}
   @media(max-width:780px) {
     #bookshelf {display:flex;flex-direction:column;gap:0;align-items:stretch}
     .intro {display:contents;text-align:left}

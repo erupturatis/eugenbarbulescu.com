@@ -4,19 +4,33 @@ interface Props {
 }
 const { books } = Astro.props;
 
-// Scale the print spine dimensions (length and thickness in mm) into the
-// drawing. New titles can use an ordinary paperback until measured.
+// Scale length and thickness separately, keeping thin spines easy to select.
 let y = 110;
-const spines = books.map(({ id, title, spineMm = [215, 25] }, i) => {
+const spines = books.map(({ id, title, spineMm = [215, 25] }) => {
   const width = spineMm[0] * .64;
-  const height = Math.max(3, spineMm[1] * .18);
-  const x = (214 - width) / 2 + Math.sin(i * 3.1 + 4) * 3.1 + Math.sin(i * .72) * 5.5;
-  const end = i % 4 < 2 ? width : 0;
-  const depth = (end ? 1 : -1) * (2 + (i * 13) % 7);
-  const spine = { id, title, x, y, width, height, end, depth };
+  const height = Math.max(6, spineMm[1] * .36);
+  // Keep each book in place when new titles are added to the list.
+  let seed = 0;
+  for (const char of id) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
+  const offset = (seed % 15) - 7;
+  const depth = 5 + ((seed >>> 8) % 7) * .5;
+  const x = (214 - width - depth) / 2 + offset;
+  const spine = { id, title, x, y, width, height, depth, rise: depth / 4 };
   y += height;
   return spine;
 });
+
+// Each spine is taller than the projected depth of a cover. Only the book
+// immediately above can hide part of it. Follow that book's lower outline
+// in local coordinates so the links stay in reading order.
+function visibleArea(index: number) {
+  const above = spines[index - 1];
+  const { x, height } = spines[index];
+  const left = above.x - x;
+  const right = left + above.width;
+  // Leave the upper book's half-stroke visible along the shared seam.
+  return `M-214 -3H${left}V.42H${right}l${above.depth} ${-above.rise}V-3H214V${height + 1}H-214Z`;
+}
 ---
 <nav class="stack" aria-label="Jump to a book">
   <svg viewBox={`0 0 214 ${y + 10}`} fill="none" stroke="#9eb7f9" stroke-linejoin="round" stroke-linecap="round">
@@ -30,11 +44,15 @@ const spines = books.map(({ id, title, spineMm = [215, 25] }, i) => {
         <path class="spark" d="M91 26Q91 40 104 40Q91 40 91 54Q91 40 78 40Q91 40 91 26"/>
       </g>
     </g>
-    {spines.map(({ id, title, x, y, width, height, end, depth }) => (
+    {spines.map(({ id, title, x, y, width, height, depth, rise }, i) => (
       <a href={`#${id}`} aria-label={`Jump to ${title}`} transform={`translate(${x} ${y})`}>
-        <rect width={width} height={height} rx="1" />
-        <path d={`M${end} 0l${depth} -1.6v${height}l${-depth} 1.6Z`} />
-        {height > 4 && <path opacity=".6" d={`M5 0v${height}M${width-5} 0v${height}`} />}
+        {i > 0 && <clipPath id={`edge-${id}`}><path d={visibleArea(i)} /></clipPath>}
+        <g clip-path={i > 0 ? `url(#edge-${id})` : undefined}>
+          <path class="cover" d={`M0 0l${depth} ${-rise}h${width}l${-depth} ${rise}Z`} />
+          <path class="side" d={`M${width} 0l${depth} ${-rise}v${height}l${-depth} ${rise}Z`} />
+          <rect width={width} height={height} />
+          {height > 8 && <path opacity=".6" d={`M5 0v${height}M${width-5} 0v${height}`} />}
+        </g>
       </a>
     ))}
     <path d={`M4 ${y}H210`} opacity=".6" aria-hidden="true" />
@@ -43,13 +61,18 @@ const spines = books.map(({ id, title, spineMm = [215, 25] }, i) => {
 </nav>
 <style>
   .stack {position:relative;width:100%;margin-top:28px}
-  svg {display:block;width:100%;height:auto;max-height:calc(100svh - 265px);overflow:visible}
+  /* The column sets the scale. The viewBox grows by one spine per book. */
+  svg {display:block;width:100%;height:auto;overflow:visible}
   .spark {fill:white;filter:drop-shadow(0 0 5px #9fbaff) drop-shadow(0 0 13px #95afff)}
   a {
     stroke:#8da6e1;stroke-width:.84;fill:#0c1323;cursor:pointer;
     transition:opacity .15s,fill .15s;-webkit-touch-callout:none;
   }
   a:nth-child(3n) {stroke:#6f83af;fill:#121b30}
+  .cover {fill:#1e2b45;stroke-opacity:.75}
+  .side {fill:#060a13;stroke-opacity:.76;transition:fill .15s}
+  a:is(.lit,:focus-visible) .cover {fill:#d7e5ff}
+  a:is(.lit,:focus-visible) .side {fill:#6381b8;stroke-opacity:1}
   a.dim {opacity:.22}
   a.lit, a:focus-visible {fill:#adcbff;stroke:white;filter:drop-shadow(0 0 3px #729eff);opacity:1}
   .preview {
@@ -58,7 +81,10 @@ const spines = books.map(({ id, title, spineMm = [215, 25] }, i) => {
   }
   @media(max-width:780px) {
     .stack {order:3;max-width:275px;margin:50px auto 0}
-    svg {max-height:none}
     .preview {bottom:100%;top:auto;width:100%}
+  }
+  .stack.tall .preview:not(:empty) {
+    top:var(--spine-top);bottom:auto;transform:translate(-50%,calc(-100% - 10px));
+    background:var(--night);padding:4px 8px;pointer-events:none;
   }
 </style>

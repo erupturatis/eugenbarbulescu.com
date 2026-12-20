@@ -1,17 +1,30 @@
 ---
 interface Props {
   to: 'about' | 'work';
+  anchor?: string;
 }
-const { to } = Astro.props;
+const { to, anchor } = Astro.props;
 ---
-<a class="back-link" href={`/${to}/`}>
-  <span aria-hidden="true">←</span> Back to {to === 'about' ? 'About' : 'Work'}
+<a class="back-link" href={`/${to}/${anchor ? '#' + anchor : ''}`}>
+  <span aria-hidden="true">←</span> <span>Back to {to === 'about' ? 'About' : 'Work'}</span>
 </a>
 
 <script>
-  const link = document.querySelector<HTMLAnchorElement>('.back-link')!;
-  link.addEventListener('click', event => {
+  const source = document.referrer && new URL(document.referrer);
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.back-link')) {
+    // Keep direct and external visits pointed at Work. An article can also
+    // be reached through a link in another article or a project page.
+    if (link.closest('#post') && source && source.origin === location.origin &&
+        source.pathname !== location.pathname && /^\/(blog|work)\/[^/]+\/$/.test(source.pathname)) {
+      link.href = source.href;
+      link.querySelector('span:last-child')!.textContent = source.pathname.startsWith('/blog/') ? 'Back to previous article' : 'Back to project';
+    }
+    link.addEventListener('click', restorePosition);
+  }
+
+  function restorePosition(event: MouseEvent) {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.currentTarget as HTMLAnchorElement;
     const nav = window.navigation;
     if (!nav?.currentEntry) return;
 
@@ -28,7 +41,7 @@ const { to } = Astro.props;
       nav.traverseTo(key);
       return;
     }
-  });
+  }
 </script>
 
 <style>
@@ -37,9 +50,9 @@ const { to } = Astro.props;
     color:#a7bfff;font:400 12px/1.6 var(--mono);
     letter-spacing:.14em;text-transform:uppercase;
   }
-  span {font:400 18px/1 var(--sans);transition:translate .2s}
+  span[aria-hidden] {font:400 18px/1 var(--sans);transition:translate .2s}
   .back-link:is(:hover,:focus-visible) {color:var(--ink)}
   @media (prefers-reduced-motion:no-preference) {
-    .back-link:is(:hover,:focus-visible) span {translate:-3px}
+    .back-link:is(:hover,:focus-visible) span[aria-hidden] {translate:-3px}
   }
 </style>

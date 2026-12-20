@@ -12,6 +12,7 @@
     "role": "Interactive visualisation",
     "oneLiner": "See how dot products with rows and combinations of columns give the same vector Ax.",
     "article": "linear-algebra-playground",
+    "resourceLabel": "Open playground",
     "href": "/work/linear-algebra/"
   },
   {
@@ -24,6 +25,8 @@
   {
     "key": "hyper",
     "title": "Hyperflux",
+    "resourceLabel": "Read paper",
+    "storyLabel": "About the research",
     "role": "Research paper",
     "oneLiner": "What can pruning a neural network tell us about which weights matter?",
     "story": [
@@ -39,6 +42,10 @@
   {
     "key": "analog",
     "title": "Analogmind",
+    "article": "analogmind",
+    "paper": "/papers/neuronav.pdf",
+    "resourceLabel": "Read paper",
+    "storyLabel": "Read blog post",
     "role": "Founder",
     "when": "Jan – Oct 2024",
     "oneLiner": "Teaching a robot to navigate by predicting what it would see next."
@@ -46,7 +53,10 @@
   {
     "key": "navi",
     "href": "https://navigolearn.eugenbarbulescu.com/",
-    "title": "Navigolearn",
+    "title": "NavigoLearn",
+    "article": "navigolearn",
+    "resourceLabel": "Visit archive",
+    "storyLabel": "Read blog post",
     "role": "Founder",
     "when": "Jan – Nov 2023",
     "oneLiner": "My first startup. A place to build and share learning roadmaps."

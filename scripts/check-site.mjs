@@ -71,12 +71,27 @@ assert.deepEqual(rules.get('/lab/'), { target: '/work/linear-algebra/', status: 
 assert.deepEqual(rules.get('/blog/'), { target: '/work/', status: 302 });
 
 const drafts = new Set();
-for (const { key, article, story } of JSON.parse(read('src/data/work.json'))) {
-  if (story) assert(pages.has('/work/' + key + '/'), 'Missing project ' + key);
+for (const { key, article, story, href, paper, link, when, role } of JSON.parse(read('src/data/work.json'))) {
+  const row = docs.get('/work/').getElementById(key);
+  assert(row, 'Missing Work entry ' + key);
+  const resource = href ?? link?.url ?? (paper && existsSync('dist' + paper) ? paper : undefined);
+  const path = article ? `/blog/${article}/` : story ? `/work/${key}/` : undefined;
+  if (when) {
+    assert.equal(row.querySelector('.meta-column .role')?.textContent, role);
+    assert.equal(row.querySelector('.meta-column .date')?.textContent, when);
+  }
+  assert.equal(row.querySelectorAll('a').length, Number(!!resource) + Number(!!path), 'Unexpected link count for ' + key);
+  assert.equal(row.querySelector('.actions a.primary')?.getAttribute('href'), resource ?? path, 'Wrong primary link for ' + key);
+  assert.equal(row.querySelector('a.resource')?.getAttribute('href'), resource, 'Wrong resource link for ' + key);
+  assert.equal(row.querySelector('a.article')?.getAttribute('href'), path, 'Wrong story link for ' + key);
+  if (story) assert(pages.has(path), 'Missing project ' + key);
   if (!article) continue;
-  const path = '/blog/' + article + '/';
-  assert(docs.get('/work/').querySelector(`a[href="${path}"]`), 'Missing article link ' + path);
-  if (docs.get(path)?.querySelector('.bl-meta')?.textContent === 'Article in progress') drafts.add(path);
+  const articlePage = docs.get(path);
+  const draft = articlePage?.querySelector('.bl-meta')?.textContent === 'Article in progress';
+  if (draft) drafts.add(path);
+  const back = articlePage?.querySelectorAll(`a.back-link[href="/work/#${key}"]`);
+  assert.equal(back?.length, draft ? 1 : 2, 'Missing return link to Work on ' + path);
+  assert.equal(!!articlePage?.querySelector('.bl-art'), !draft, 'Unexpected article visibility on ' + path);
 }
 for (const [path, doc] of docs) {
   if (redirect(doc)) {

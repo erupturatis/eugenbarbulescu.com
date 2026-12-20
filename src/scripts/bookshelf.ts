@@ -8,6 +8,17 @@ const shortcut = search.querySelector('kbd')!;
 const resultStatus = shelf.querySelector<HTMLElement>('[role=status]')!;
 const empty = shelf.querySelector<HTMLParagraphElement>('.library p')!;
 
+// A stack taller than the available space must scroll with the page.
+function fitStack() {
+  const intro = shelf.querySelector<HTMLElement>('.intro')!;
+  const header = document.querySelector<HTMLElement>('.bar')!;
+  const height = intro.offsetHeight || stack.offsetHeight;
+  stack.classList.toggle('tall', height + header.offsetHeight + 96 > window.innerHeight);
+}
+new ResizeObserver(fitStack).observe(stack);
+window.addEventListener('resize', fitStack);
+fitStack();
+
 function normalize(text: string) {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/&/g, ' and ').replace(/[’'‘]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -31,6 +42,10 @@ function highlight(book?: Book, showTitle = false) {
   book?.spine.classList.add('lit');
   book?.link.classList.add('lit');
   preview.textContent = showTitle && book ? book.title : '';
+  if (showTitle && book && stack.classList.contains('tall')) {
+    const top = book.spine.getBoundingClientRect().top - stack.getBoundingClientRect().top;
+    preview.style.setProperty('--spine-top', top + 'px');
+  }
 }
 
 function filter() {
@@ -53,6 +68,11 @@ function reset() {
   filter();
 }
 search.hidden = false;
+const query = new URLSearchParams(location.search).get('q');
+if (query) {
+  input.value = query;
+  filter();
+}
 input.addEventListener('input', filter);
 clear.addEventListener('click', () => { reset(); input.focus() });
 document.addEventListener('keydown', event => {
@@ -91,6 +111,7 @@ for (const [index, book] of catalog.entries()) {
 // then release over the desired book. A normal tap follows the same link.
 let sliding = false;
 stack.addEventListener('touchmove', event => {
+  if (stack.classList.contains('tall')) return;
   if (event.touches.length !== 1 || !(event.target as Element).closest('a')) return;
   event.preventDefault();
   sliding = true;

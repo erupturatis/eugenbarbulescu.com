@@ -14,6 +14,7 @@ export function getStaticPaths() {
 
 const slug = Astro.params.slug;
 const project = PROJECTS.find(entry => entry.article === slug);
+const projectUrl = project?.href ?? (project?.story ? `/work/${project.key}/` : null);
 // A linked project has a stable URL even before its article is published.
 // Never read the draft body or substitute another published post.
 const post = POSTS.some(entry => entry.slug === slug) ? postParts(slug) : null;
@@ -36,14 +37,15 @@ const jsonld = p && {
   <main id="pages">
     <section class="pg" id="post">
       <div class="page wrap reading">
-        <BackLink to="work" />
+        <BackLink to="work" anchor={project?.key} />
         <header class="bl-head hl">
           {p?.tags[0] && <p class="eyebrow bl-tag">{p.tags[0]}</p>}
           <h1 class="bl-title">{p?.title ?? project.title}</h1>
           <p class="mono bl-meta">{p ? <time datetime={p.iso}>{p.date}</time> : 'Article in progress'}</p>
         </header>
         {post && <article class="bl-art hlc" set:html={post.body}></article>}
-        {project && <p><a href={project.href ?? `/work/${project.key}/`}>Open {project.title} →</a></p>}
+        {project && projectUrl && <p><a href={projectUrl}>Open {project.title} {projectUrl.startsWith('https://') ? '↗' : '→'}</a></p>}
+        {post && <BackLink to="work" anchor={project?.key} />}
         {post?.conn && <aside class="bl-conn hl" aria-label="Connected stars">
           <p class="eyebrow">Connected stars</p>
           <ul set:html={post.conn}></ul>
