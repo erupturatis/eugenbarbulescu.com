@@ -118,7 +118,7 @@ WHERE day >= date('now','-29 days') GROUP BY source, event ORDER BY total DESC;
 A view counts a page load. On the playground, `interact` counts the first edit, plot manipulation, example or view selection per load. `copy` counts successful Share button copies. Platform events count outbound clicks. Use links such as
 `/work/linear-algebra/?utm_source=hn` with `hn`, `reddit`, `x`, `youtube`, `github` or `linkedin`.
 Attribution applies to the current document only. Later page loads can show up as internal.
-The counters do not measure unique people or follows. They respect Do Not Track and Global Privacy Control.
+The counters do not measure unique people or follows. They respect Do Not Track and Global Privacy Control. They skip WebDriver, Headless Chrome and browsers where the local exclusion preference cannot be read.
 No cookies, identifiers, full URLs or raw referrers go into the counters. The only stored data is the daily sum for each allowed combination.
 
 To use your own database, change the D1 binding in wrangler.jsonc and initialize it once.
@@ -142,6 +142,9 @@ CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, source TEXT NOT NULL, page 
 ## Private click dashboard
 
 Open https://eugenbarbulescu.com/analytics/ and sign in with the generated login.
+Choose **Exclude this device** in each browser profile you use for testing. **Include this device** reverses the choice. The setting is stored locally in that profile until you clear site data. Private windows have separate storage. Reload pages opened before this feature shipped.
+The switch affects future events in the site's D1 counters only. Cloudflare's own traffic reports and historical totals are unchanged.
+
 The Worker reads daily click totals directly from D1. Date ranges use UTC and
 include today. The page filter selects where the click occurred. The playground
 link metric counts links pointing there, while the Playground filter counts

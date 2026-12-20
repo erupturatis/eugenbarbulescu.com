@@ -1,5 +1,6 @@
 (() => {
-  if (location.hostname !== 'eugenbarbulescu.com' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (location.hostname !== 'eugenbarbulescu.com' || navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
+      navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent)) return;
   const social = new Map([
     ['x.com','x'], ['www.youtube.com','youtube'], ['github.com','github'], ['www.linkedin.com','linkedin']
   ]);
@@ -15,6 +16,12 @@
     '/':'home', '/about/':'about', '/work/':'work', '/work/linear-algebra/':'playground'
   })[location.pathname] || (location.pathname.startsWith('/blog/') ? 'article' : 'project');
   function count(event) {
+    // Recheck on every event so changing the dashboard setting also affects open tabs.
+    try {
+      if (localStorage.getItem('site:excludeVisits') === '1') return;
+    } catch {
+      return; // Cannot check the preference in a storage-restricted browser.
+    }
     const params = new URLSearchParams({source, page: page(), event});
     fetch('/api/count?' + params, {method:'POST', credentials:'omit', referrerPolicy:'origin', keepalive:true}).catch(() => {});
   }

@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
 import worker from '../worker.js';
 
 const db = new DatabaseSync(':memory:');
@@ -10,8 +11,14 @@ const env = { COUNTS: { prepare: sql => ({ bind: (...args) => ({ run: () => db.p
 const origin = 'https://eugenbarbulescu.com';
 const sent = [];
 const listeners = {};
+const preferences = new Map();
+const localStorage = {
+  getItem: key => preferences.get(key) ?? null,
+  setItem: (key, value) => preferences.set(key, value),
+  removeItem: key => preferences.delete(key)
+};
 const context = {
-  URL, URLSearchParams, navigator: {},
+  URL, URLSearchParams, navigator: {}, localStorage,
   location: new URL(origin + '/work/linear-algebra/?utm_source=hn&ignored=private#v1=private'),
   document: { referrer:'https://example.org/private', addEventListener: (key, fn) => { listeners[key] = fn; } },
   fetch: async (path, init) => { sent.push([path, init]); },
@@ -27,6 +34,10 @@ context.navigator.globalPrivacyControl = false;
 context.navigator.doNotTrack = '1';
 runInNewContext(script,context);
 delete context.navigator.doNotTrack;
+for (const navigator of [{webdriver:true}, {userAgent:'Mozilla/5.0 HeadlessChrome/150'}]) {
+  runInNewContext(script, {...context, navigator});
+}
+runInNewContext(script, {...context, localStorage:{getItem(){throw Error('blocked')}}});
 assert.equal(sent.length, 4);
 for (const [path, init] of sent) {
   assert.equal(init.credentials, 'omit');
@@ -101,3 +112,34 @@ assert.match(await (await report('/analytics/?page=playground',auth)).text(),/To
 assert.match(await (await report('/analytics/?days=all',auth)).text(),/Total clicks<\/dt><dd>12</);
 assert.doesNotMatch(await (await report('/analytics/?page=%3Cscript%3E',auth)).text(),/<script>/);
 console.log('Verified private click dashboard, time ranges, sections and button counts.');
+
+const page = parseHTML(html).document;
+const control = page.querySelector('script[nonce]');
+const nonce = control.getAttribute('nonce');
+assert(nonce && result.headers.get('Content-Security-Policy').includes("script-src 'nonce-" + nonce + "'"));
+assert(!(await report('/analytics/',auth)).headers.get('Content-Security-Policy').includes(nonce));
+const openDashboard = () => {
+  const {document, window} = parseHTML(html);
+  runInNewContext(control.textContent, {document, window, localStorage, navigator:context.navigator});
+  return document.querySelector('#exclude');
+};
+const before = sent.length;
+const exclude = openDashboard();
+assert.equal(exclude.hidden, false);
+assert.equal(exclude.textContent, 'Exclude this device');
+exclude.click();
+assert.equal(exclude.textContent, 'Include this device');
+tap('/work/'); // an already open tab
+runInNewContext(script,context); // fresh page load
+tap(null);
+tap('https://github.com/');
+listeners['playground:interact']();
+listeners['playground:copy']();
+assert.equal(sent.length,before);
+const include = openDashboard();
+assert.equal(include.textContent, 'Include this device');
+include.click();
+assert.equal(preferences.size,0);
+tap('/work/');
+assert.equal(sent.length,before+1);
+console.log('Verified browser exclusion, persistence, re-enabling, storage restrictions and automation filtering.');

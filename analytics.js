@@ -52,12 +52,14 @@ export async function dashboard(request, env, url) {
   const activity = Object.fromEntries(results.filter(r => r.page === 'playground' &&
     ['interact', 'copy'].includes(r.event)).map(r => [r.event,r.clicks]));
   const rows = results.filter(r => Object.hasOwn(clickLabels,r.event) && Object.hasOwn(pages,r.page));
-  return new Response(render(rows, selected, days, now, activity), {
-    headers:{...headers, 'Content-Type':'text/html; charset=utf-8'}
+  const nonce = crypto.randomUUID();
+  return new Response(render(rows, selected, days, now, activity, nonce), {
+    headers:{...headers, 'Content-Type':'text/html; charset=utf-8',
+      'Content-Security-Policy': headers['Content-Security-Policy'] + "; script-src 'nonce-" + nonce + "'"}
   });
 }
 
-function render(rows, selected, days, now, activity) {
+function render(rows, selected, days, now, activity, nonce) {
   const url = (key, period=days) => `?days=${period}&amp;page=${key}`;
   const filter = (items, active, href) => Object.entries(items).map(([key,label]) =>
     `<a href="${href(key)}" ${active===key?'aria-current="true"':''}>${label}</a>`).join('');
@@ -95,6 +97,10 @@ section{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}h2{font-size:
 .row{display:grid;grid-template-columns:minmax(90px,1fr) 1fr minmax(30px,auto);align-items:center;gap:15px;font-size:14px;padding:11px 0;border-top:1px solid #eff1f5}
 .row b{text-align:right;font-weight:600}.track,.track div{height:8px;border-radius:6px;background:#edf0f5}.track div{background:#4569d4}article+article .track div{background:#168074}
 footer{margin-top:19px}footer span:before{content:'';display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;border-radius:50%;background:#168074}
+.device{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 0;border-top:1px solid #dfe3eb}
+.device small{display:block;margin-top:3px}
+.device button{font:inherit;font-weight:600;cursor:pointer;background:white;color:#284aa7;border:1px solid #b6c4df;border-radius:8px;padding:10px 14px}
+.device button:hover{background:#e8efff}
 @media(max-width:780px){main{padding:22px 16px}dl{grid-template-columns:repeat(2,1fr);gap:9px}section{grid-template-columns:1fr}dl>div,article{padding:16px}a{padding:7px 9px}dd{font-size:32px}h1{font-size:30px}.line{margin:18px 0 14px}.row{font-size:13px;gap:9px}}
 </style></head>
 <body><main><header><b><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4569d4" d="M12 0L14.4 9.6 24 12 14.4 14.4 12 24 9.6 14.4 0 12 9.6 9.6Z"/></svg>eugenbarbulescu.com</b><small>Private analytics</small></header>
@@ -104,6 +110,38 @@ footer{margin-top:19px}footer span:before{content:'';display:inline-block;width:
 ${selected === 'all' || selected === 'playground' ? `<dl>${stat('Playground loads with interaction',activity.interact ?? 0)}${stat('Playground links copied',activity.copy ?? 0)}</dl>` : ''}
 <section><article><h2>Social links</h2>${chart(social.slice())}</article><article><h2>Other links</h2>${chart(otherLinks)}</article></section>
 <p>${linkCount+totals.button===0?'No clicks recorded for this selection. ':''}Filter by the page where the click happened. Each click counts, including repeats.</p>
+<div class="device">
+  <div><strong id="status" role="status">Enable JavaScript to manage this browser.</strong>
+  <small>Applies to future views, clicks and playground activity in this browser only.</small></div>
+  <button type="button" id="exclude" hidden>Exclude this device</button>
+</div>
+<script nonce="${nonce}">
+  const key = 'site:excludeVisits';
+  const statusText = document.getElementById('status');
+  const button = document.getElementById('exclude');
+  function update(change) {
+    try {
+      if (change) {
+        if (localStorage.getItem(key) === '1') localStorage.removeItem(key);
+        else localStorage.setItem(key, '1');
+      }
+      const excluded = localStorage.getItem(key) === '1';
+      const privacy = navigator.globalPrivacyControl || navigator.doNotTrack === '1';
+      statusText.textContent = excluded ? 'This browser is excluded.' :
+        privacy ? 'Browser privacy settings already block counting.' : 'This browser is included.';
+      button.textContent = excluded ? 'Include this device' : 'Exclude this device';
+      button.hidden = false;
+    } catch {
+      statusText.textContent = change ? 'Could not save your preference. Check browser storage settings.' :
+        'Browser storage is unavailable. Counting is paused.';
+      button.hidden = true;
+    }
+  }
+  button.addEventListener('click', () => update(true));
+  window.addEventListener('storage', () => update(false));
+  window.addEventListener('pageshow', () => update(false));
+  update(false);
+</script>
 <footer><span>Updated ${time} UTC · Refreshes every minute</span>Older records cover social links only.</footer>
 </main></body></html>`;
 }
