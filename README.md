@@ -35,7 +35,7 @@ Open [the local playground](http://127.0.0.1:4397/work/linear-algebra/) to test 
 
 The [Astro page](src/pages/work/linear-algebra.astro) mounts the [React component](https://github.com/erupturatis/linear-algebra-playground#website-integration) in the browser. The [file dependency](package.json) links the adjacent source. [Astro](astro.config.mjs) watches it for edits. One website dev server is enough.
 
-The site supplies the theme, **Back to Work**, X and YouTube profiles and a GitHub link to the playground repository. Keep the introduction and article link outside the React island so they remain available without JavaScript. The playground owns [controls and gestures](https://github.com/erupturatis/linear-algebra-playground#controls) as well as [lessons and recording](https://github.com/erupturatis/linear-algebra-playground#record-the-website-playground). Keep local media out of the site.
+The site supplies the theme, **Back to Work**, X and YouTube profiles and a GitHub link to the playground repository. Keep the short introduction and project links outside the React island so they remain available without JavaScript. Link the article here once published. The playground owns [controls and gestures](https://github.com/erupturatis/linear-algebra-playground#controls) as well as [lessons and recording](https://github.com/erupturatis/linear-algebra-playground#record-the-website-playground). Keep local media out of the site.
 
 ## Local agent setup
 

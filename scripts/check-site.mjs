@@ -167,7 +167,11 @@ for (const [path, doc] of docs) {
   if (path === '/work/linear-algebra/') {
     const guide = doc.getElementById('matrix-guide')?.parentElement;
     assert(guide && !guide.closest('astro-island,template,noscript,[hidden]'), 'Playground guide must survive hydration');
-    assert(guide.querySelector('a[href="/blog/linear-algebra-playground/"]'), 'Missing playground article link');
+    const article = '/blog/linear-algebra-playground/';
+    assert.equal(!!guide.querySelector(`a[href="${article}"]`), !drafts.has(article), 'Only link the published playground article');
+    for (const href of [SITE.profiles.X, SITE.profiles.YouTube, '/work/', graph.find(item => item['@type'] === 'WebApplication').codeRepository]) {
+      assert(guide.querySelector(`a[href="${href}"]`), 'Missing playground link to ' + href);
+    }
   }
   assert.equal(state[path].hash, fingerprint(doc), 'Outdated sitemap ' + path);
 }

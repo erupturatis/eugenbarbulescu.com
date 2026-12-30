@@ -2,16 +2,22 @@
 import Base from '../../layouts/Base.astro';
 import MatrixPlayground from 'linear-algebra-playground';
 import { author, workTrail } from '../../lib/seo.js';
+import { POSTS } from '../../lib/blog.js';
 import { SITE } from '../../data/site.js';
 
 const title = 'Interactive Linear Algebra Playground';
-const description = 'Visualize matrix-vector multiplication in 2D and 3D. Drag rows and columns to explore dot products, basis vectors and the four fundamental subspaces.';
+const description = 'Interactive 2D and 3D linear algebra visualizer. Drag rows, columns, and vectors to explore matrix transformations, eigenvectors, dot products, linear combinations, and the four fundamental subspaces.';
+const repoUrl = 'https://github.com/erupturatis/linear-algebra-playground';
+const article = POSTS.find(post => post.slug === 'linear-algebra-playground');
+const videoLabel = 'Watch more visualizations on YouTube';
 const credit = {
   name: SITE.fullName,
+  shortName: '@Erupturatis_',
+  guideId: 'matrix-guide',
   links: [
     { platform: 'X', label: 'Project updates on X', href: SITE.profiles.X },
-    { platform: 'YouTube', label: 'Visualizations on YouTube', href: SITE.profiles.YouTube },
-    { platform: 'GitHub', label: 'Playground source on GitHub', href: 'https://github.com/erupturatis/linear-algebra-playground' },
+    { platform: 'YouTube', label: videoLabel, href: SITE.profiles.YouTube },
+    { platform: 'GitHub', label: 'Playground source on GitHub', href: repoUrl },
   ] as const,
 };
 const site = Astro.site ?? Astro.url;
@@ -22,6 +28,8 @@ const jsonld = {
       '@type': 'WebApplication', name: title, description, url: Astro.url.href,
       applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
       author: author(site), isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0 },
+      codeRepository: repoUrl,
+      keywords: 'linear algebra, interactive visualizer, matrix transformation, four fundamental subspaces, row space, column space, null space, rank-nullity, eigenvectors, orthogonal projection, shear matrix, dot product, linear combination',
       image: new URL('/linear-algebra.png', site).href,
       isPartOf: { '@id': new URL('/#website', site).href },
     },
@@ -36,16 +44,44 @@ const jsonld = {
     <MatrixPlayground client:only="react" backHref="/work/" credit={credit} />
     <!-- The plots own the first viewport. This section survives hydration and works without JS. -->
     <section class="page wrap reading" aria-labelledby="matrix-guide">
-      <h2 id="matrix-guide">Explore the geometry of a matrix</h2>
-      <p>Each row of A gives one coordinate of Ax through a dot product with x. The entries of x also tell you how much of each column of A to add together to reach that same point.</p>
-      <p>Drag a vector to compare both views. Try the identical columns example to see a nonzero vector land at the origin.</p>
+      <h2 id="matrix-guide" tabindex="-1">What happens to the columns when you move a row?</h2>
+      <p>I built this playground while studying linear algebra. I wanted to be able to grab a vector and see what changed on the other side of the matrix.</p>
+      <p>In <strong>View</strong>, choose <strong>Subspaces</strong> and <strong>Separate</strong>. Drag the first row vector. The column tips can only move parallel to the <em>x</em>-axis. Open <strong>Matrix</strong> and you can see why.</p>
       <noscript>Enable JavaScript to use the interactive plots.</noscript>
-      <p><a href="/blog/linear-algebra-playground/">Article</a> · <a href="/work/">All work</a></p>
+      {article && <p><a href={`/blog/${article.slug}/`}>{article.title}</a></p>}
+      <footer>
+        <a href={SITE.profiles.X} target="_blank" rel="noopener noreferrer">{credit.shortName} on X</a>
+        <a href={SITE.profiles.YouTube} target="_blank" rel="noopener noreferrer">{videoLabel}</a>
+        <a href={repoUrl} target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        <a href="/work/">More of my work →</a>
+      </footer>
+      <button id="back-to-plot" type="button" hidden>↑ Back to playground</button>
     </section>
   </div>
 </Base>
 
+<script>
+  const back = document.querySelector<HTMLButtonElement>('#back-to-plot')!;
+  back.hidden = false;
+  back.addEventListener('click', () => {
+    window.scrollTo(0, 0);
+    document.querySelector<HTMLButtonElement>('#matrix-playground .toolbar .more')?.focus({ preventScroll: true });
+  });
+</script>
+
 <style>
+  #back-to-plot { border: 0; background: none; padding: .6rem 0; margin-top: .75rem; font: inherit; font-size: 15px; color: var(--mute); cursor: pointer; }
+  #back-to-plot:hover { color: white; }
+  h2 { scroll-margin-top: 24px; }
+  .reading { padding-block: clamp(36px, 6vw, 72px); color: var(--soft); }
+  h2 { margin: 0; color: var(--ink); font-size: var(--t-title); line-height: 1.25; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; }
+  p { margin: 1em 0 0; text-wrap: pretty; }
+  strong { font-weight: 550; color: var(--ink); }
+  footer { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto auto; justify-content: space-between; font-size: 15px; }
+  footer a { width: fit-content; padding-block: .45rem; color: #b6caff; }
+  footer a:hover, footer a:focus-visible { color: white; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 540px) { footer { grid-template-columns: 1fr; } }
+
   /* Reserve the viewport while React starts, but leave the guide available if it fails. */
   @media (scripting: enabled) {
     #pages:has(:global(astro-island[ssr])) section { margin-top: 100dvh; }
